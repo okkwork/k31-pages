@@ -1,0 +1,791 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#18333f">
+  <title>K32 配电柜运行维护 · 操作演示</title>
+  <style>.k32-cabinets{--cab-metal:#c8ccc7;--cab-edge:#6f7773;--cab-dark:#293331;--cab-seam:#8d9690;display:grid;grid-template-columns:1fr 1fr 1.16fr;gap:4px;align-items:stretch;width:100%;isolation:isolate;color:#283530}
+.k32-cabinets *{box-sizing:border-box}
+.k32-cabinets button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+.k32-cabinets button:focus-visible{outline:3px solid #347ba4;outline-offset:3px;z-index:4}
+.k32-cabinets .k32-cabinet{position:relative;display:flex;flex-direction:column;min-width:0;background:linear-gradient(90deg,#aeb5af 0,#c6ccc5 1.5%,#d1d5cd 3%,#c4cac3 96%,#a2aaa3 99%);border:1px solid #77817a;box-shadow:2px 6px 6px #162b2a24,inset 1px 0 #edf0e7;overflow:hidden}
+.k32-cabinets .k32-cabinet.is-selected{box-shadow:0 0 0 2px #c79d38,2px 7px 10px #162b2a2a;z-index:1}
+.k32-cabinets .k32-cabinet-nameplate{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;background:linear-gradient(#3d4440,#202b27);padding:4px 7px;color:#e3e7df;border-bottom:1px solid #111c17}
+.k32-cabinets .k32-cabinet-nameplate button{display:flex;justify-content:space-between;align-items:center;flex:1;gap:8px;background:transparent;border:0;padding:4px 0;text-align:left;min-width:0;color:inherit}
+.k32-cabinets .k32-cabinet-nameplate button>span{font-size:16px;white-space:nowrap;letter-spacing:1px}
+.k32-cabinets .k32-cabinet-nameplate b{font:12px ui-monospace,monospace;font-weight:400;margin-left:4px;color:#bcc8bc}
+.k32-cabinets .k32-cabinet-nameplate small{font-size:12px;white-space:nowrap;color:#c5cec4}
+.k32-cabinets .k32-screw{position:relative;display:inline-block;width:6px;height:6px;border-radius:50%;border:1px solid #929b93;background:linear-gradient(135deg,#d0d5c9,#7a867b);flex:none}
+.k32-cabinets .k32-screw:after{content:'';position:absolute;inset:2px 0 auto;height:1px;transform:rotate(-30deg);background:#4b564c}
+.k32-cabinets .k32-service-strip{height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;border-bottom:2px solid #7e8880;box-shadow:inset 0 -1px #e0e5da;background:linear-gradient(#cdd2ce,#c0c8c0)}
+.k32-cabinets .k32-card-slot{font-size:12px;letter-spacing:.5px;padding:1px 7px;background:#dce1da;border:1px solid #8e998a;color:#596554;border-radius:1px;box-shadow:0 1px 1px #fff6}
+.k32-cabinets .k32-quarter-lock{display:inline-block;position:relative;width:9px;height:14px;background:linear-gradient(90deg,#515c51,#1f2c23 65%,#566052);border:1px solid #6f7a6a;border-radius:50%;flex:none}
+.k32-cabinets .k32-quarter-lock:after{content:'';position:absolute;left:3px;top:3px;bottom:3px;width:1px;background:#a5aea0}
+.k32-cabinets .k32-metal-compartment{position:relative;padding:16px 15px 19px;border-bottom:2px solid #838d81;box-shadow:inset 0 -1px #e4e9dc;min-height:335px}
+.k32-cabinets .k32-hinge{position:absolute;left:0;width:6px;height:22px;border:1px solid #889283;background:linear-gradient(90deg,#929c89,#d5ddc9 50%,#8c9782);border-radius:1px}
+.k32-cabinets .k32-hinge-top{top:29px}.k32-cabinets .k32-hinge-bottom{bottom:38px}
+.k32-cabinets .k32-incoming-top{display:grid;grid-template-columns:minmax(80px,.9fr) 1.1fr;gap:12px;align-items:start}
+.k32-cabinets .k32-multimeter{display:block;width:100%;background:#242d28;border:3px solid #4d554c;border-radius:2px;padding:5px 5px 4px;box-shadow:inset 0 1px 2px #101c13,0 1px #e2e8d9;color:#ea6054}
+.k32-cabinets .k32-meter-brand{display:block;color:#aab8a6;font-size:12px;white-space:nowrap;letter-spacing:-.3px}
+.k32-cabinets .k32-led-row{display:flex;align-items:baseline;justify-content:space-between;gap:3px;line-height:1.28}
+.k32-cabinets .k32-led-row i{font:12px ui-monospace,monospace;font-style:normal;color:#e89483;width:15px;text-align:left}
+.k32-cabinets .k32-led-row b{font:22px ui-monospace,monospace;letter-spacing:1px;text-shadow:0 0 3px #e352434d}
+.k32-cabinets .k32-led-row i:last-child{width:7px}
+.k32-cabinets .k32-meter-caption{display:block;color:#b1bfaa;font-size:12px;text-align:right;line-height:1.4;margin-top:3px}
+.k32-cabinets .k32-pilot-row{display:flex;justify-content:center;gap:12px;align-items:start}
+.k32-cabinets .k32-pilot{display:inline-flex;flex-direction:column;align-items:center;gap:3px;line-height:1.3}
+.k32-cabinets .k32-pilot>span{font-size:14px;white-space:nowrap;color:#33442f}
+.k32-cabinets .k32-pilot-lens{display:block;position:relative;width:15px;height:15px;border-radius:50%;border:2px solid #6a7563;background:#596658;box-shadow:0 1px 1px #f7fae6,0 0 0 2px #9ca68f}
+.k32-cabinets .k32-pilot-lens:after{content:'';position:absolute;left:2px;right:2px;top:1px;height:3px;border-radius:50%;background:#f9fff742}
+.k32-cabinets .k32-pilot-lens.red{background:#713e36}.k32-cabinets .k32-pilot-lens.green{background:#3e674c}.k32-cabinets .k32-pilot-lens.amber{background:#8c7540}
+.k32-cabinets .k32-pilot-lens.red.lit{background:#e76a53;box-shadow:0 0 7px #c849384d,0 0 0 2px #9ca68f}.k32-cabinets .k32-pilot-lens.green.lit{background:#6edb8e;box-shadow:0 0 7px #4ba56a4d,0 0 0 2px #9ca68f}.k32-cabinets .k32-pilot-lens.amber.lit{background:#f5ca57;box-shadow:0 0 7px #cd9c344d,0 0 0 2px #9ca68f}
+.k32-cabinets .k32-main-buttons{display:flex;gap:7px;justify-content:center;margin-top:16px}
+.k32-cabinets .k32-push-button{border:0;background:transparent;padding:0;display:inline-flex;align-items:center;flex-direction:column;gap:6px;min-width:38px;line-height:1.3}
+.k32-cabinets .k32-push-button>span:last-child{font-size:14px;writing-mode:horizontal-tb;max-width:60px}
+.k32-cabinets .k32-push-head{display:block;width:22px;height:22px;background:#838a7b;border:3px solid #afb6a5;border-radius:50%;box-shadow:0 0 0 1px #616d59,1px 2px 2px #3f503c47,inset 0 1px 3px #ffffff42;flex:none}
+.k32-cabinets .k32-push-head.red{background:linear-gradient(135deg,#d46d59,#a7402f)}.k32-cabinets .k32-push-head.green{background:linear-gradient(135deg,#75a780,#3c784a)}
+.k32-cabinets .k32-push-button:active .k32-push-head{box-shadow:0 0 0 1px #616d59,inset 1px 2px 4px #1f3a2866;transform:translateY(1px)}
+.k32-cabinets .k32-breaker-window{position:relative;width:48%;min-width:105px;margin:17px auto 0;background:linear-gradient(135deg,#939d89,#aeb69f);border:5px solid #515e4d;border-radius:1px;box-shadow:inset 1px 1px 4px #253c2b47,1px 2px 1px #eef2df88;padding:7px 6px 8px}
+.k32-cabinets .k32-window-label{font-size:12px;display:block;margin-bottom:4px;color:#33432e;text-align:center;white-space:nowrap}
+.k32-cabinets .k32-air-breaker{background:linear-gradient(90deg,#c8cdbb,#e0e3d3);border:1px solid #77806b;box-shadow:1px 1px 2px #5a684747;min-height:113px}
+.k32-cabinets .k32-breaker-label{font:bold 12px/1.5 ui-monospace,monospace;background:#dde3d0;padding:3px 4px;color:#3b4b30}
+.k32-cabinets .k32-breaker-label small{font:12px sans-serif;display:block;white-space:nowrap;color:#536447}
+.k32-cabinets .k32-breaker-body{display:flex;align-items:center;justify-content:space-between;padding:7px 5px;background:linear-gradient(90deg,#a8b49a 0 38%,#77846a 38% 42%,#c5ceb8 42%)}
+.k32-cabinets .k32-breaker-settings{display:flex;flex-direction:column;gap:6px}.k32-cabinets .k32-breaker-settings i{width:11px;height:11px;border-radius:50%;background:conic-gradient(#4e5e43,#99a486,#4e5e43);border:1px solid #5d6e50}
+.k32-cabinets .k32-breaker-mechanism{display:flex;align-items:center;flex-direction:column;min-width:32px;padding:4px 3px 3px;border:2px solid #636f57;background:#c9d2bd;box-shadow:0 1px 1px #eef4df;font-size:14px}
+.k32-cabinets .k32-breaker-mechanism b{font:16px ui-monospace,monospace;color:#406f4d}.k32-cabinets .k32-breaker-mechanism.closed b{color:#a84936}
+.k32-cabinets .k32-breaker-state{display:block;font:12px/1.5 ui-monospace,monospace;text-align:center;padding:2px;white-space:nowrap;color:#536449}
+.k32-cabinets .k32-window-screws{display:flex;justify-content:space-between;position:absolute;left:1px;right:1px;bottom:0}
+.k32-cabinets .k32-door-lock{position:absolute;right:9px;top:55%;width:7px;height:17px;border-radius:4px;background:linear-gradient(90deg,#1d2c20,#4d5b45,#15271a);border:1px solid #65725b;box-shadow:1px 0 #dce5ce}
+.k32-cabinets .k32-hanging-tag{position:absolute;right:10px;bottom:18px;transform:rotate(-5deg);background:#fffaf0;color:#b7372d;font-size:12px;line-height:1.5;padding:8px 7px 5px;border:2px solid #b64739;box-shadow:2px 3px 3px #3a4b3133;text-align:center}
+.k32-cabinets .k32-hanging-tag:before{content:'';position:absolute;left:50%;bottom:100%;height:28px;width:1px;background:#625d43;transform:rotate(11deg);transform-origin:bottom}
+.k32-cabinets .k32-hanging-tag strong{font-weight:600}
+.k32-cabinets .k32-lower-door{position:relative;flex:1;min-height:245px;padding:20px 14px;border-bottom:2px solid #738068;box-shadow:inset 0 -1px #e1e9d4;background:linear-gradient(100deg,#ced2d0,#c3c9c6 96%,#abb5af)}
+.k32-cabinets .k32-door-card{display:inline-block;font-size:14px;letter-spacing:1px;border:1px solid #929e86;padding:1px 6px;background:#dce1dc;color:#56654b;box-shadow:0 1px 1px #f7f9ee88}
+.k32-cabinets .k32-electrical-warning{position:absolute;width:37px;height:35px;left:calc(50% - 18px);top:45%;opacity:.9}
+.k32-cabinets .k32-lower-vents{position:absolute;left:23px;right:23px;bottom:28px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.k32-cabinets .k32-vent{display:block;height:37px;border-top:1px solid #b4c0a9;border-bottom:1px solid #e0e8d5;background:repeating-linear-gradient(#87967a 0 1px,#b6c3a9 1px 3px,#d6dfca 3px 5px);opacity:.85}
+.k32-cabinets .k32-asset-label{position:absolute;bottom:7px;left:0;right:0;font:12px ui-monospace,monospace;color:#647357;text-align:center}
+.k32-cabinets .k32-cabinet-plinth{display:flex;justify-content:space-between;gap:5px;align-items:center;min-height:29px;padding:2px 12px;background:linear-gradient(#75816f,#4b5850);border-top:1px solid #404f37;color:#dbe3d3;font-size:12px;box-shadow:inset 0 2px 2px #26371f44}
+.k32-cabinets .k32-cabinet-plinth span:first-child{font:12px ui-monospace,monospace;color:#b1c29f}
+.k32-cabinets .k32-double-meter{border:0;padding:0;background:transparent;width:100%;display:flex;gap:12px;justify-content:center;align-items:flex-start}
+.k32-cabinets .k32-gauge{display:block;flex:1;min-width:0;max-width:118px}
+.k32-cabinets .k32-gauge svg{display:block;width:100%;height:auto}.k32-cabinets .k32-gauge>span{display:block;font-size:14px;text-align:center;line-height:1.2;margin-top:3px}
+.k32-cabinets .k32-capacitor-selector{position:relative;display:flex;align-items:center;gap:12px;justify-content:center;margin-top:15px;min-height:62px}
+.k32-cabinets .k32-device-label{font-size:14px;width:46px;line-height:1.5;color:#46573b}
+.k32-cabinets .k32-selector-labels{position:absolute;left:calc(50% - 8px);top:-1px;width:94px;display:flex;justify-content:space-between;gap:3px;font-size:12px;color:#495d3c;pointer-events:none}
+.k32-cabinets .k32-rotary-selector{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:90px;padding:9px 10px 0;background:transparent;border:0;line-height:1.2}
+.k32-cabinets .k32-selector-ring{display:grid;place-items:center;width:35px;height:35px;border-radius:50%;border:2px solid #75866a;background:radial-gradient(#303e29 0 54%,#829675 56% 63%,#b5c6a4 65%);box-shadow:0 0 0 2px #b8c5a9,2px 3px 2px #46573d55}
+.k32-cabinets .k32-selector-ring i{display:block;width:12px;height:30px;background:linear-gradient(90deg,#172915,#455c39,#122410);border:1px solid #10220e;border-radius:3px;box-shadow:1px 1px #617653;transform:rotate(40deg)}
+.k32-cabinets .mode-manual .k32-selector-ring i{transform:rotate(-40deg)}.k32-cabinets .mode-off .k32-selector-ring i{transform:rotate(0)}
+.k32-cabinets .k32-rotary-selector b{font-size:14px;font-weight:500;min-width:44px;padding:1px 4px;background:#dae4cc;border:1px solid #a1b291;color:#445a35}
+.k32-cabinets .k32-capacitor-status{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:10px}
+.k32-cabinets .k32-compensation-controller{background:#293b2c;border:3px solid #516447;border-radius:2px;display:flex;flex-direction:column;align-items:center;min-width:84px;padding:4px 5px;color:#b0c99a;box-shadow:0 1px #e7eddc}
+.k32-cabinets .k32-compensation-controller>span{font-size:12px;white-space:nowrap}
+.k32-cabinets .k32-compensation-controller>b{font:20px/1.4 ui-monospace,monospace;font-weight:400;color:#d66b50;text-shadow:0 0 2px #e1834355}
+.k32-cabinets .k32-compensation-controller>small{font-size:12px;color:#a9c292}
+.k32-cabinets .k32-cap-supply-buttons{display:flex;justify-content:center;gap:7px}
+.k32-cabinets .k32-compensation-lights{display:flex;justify-content:center;gap:13px;margin-top:17px}
+.k32-cabinets .k32-compensation-lights .k32-pilot-lens{width:12px;height:12px}.k32-cabinets .k32-compensation-lights .k32-pilot>span{font-size:14px}
+.k32-cabinets .k32-outgoing-body{flex:1;display:flex;position:relative;min-height:580px}
+.k32-cabinets .k32-drawer-stack{display:flex;flex-direction:column;flex:1;min-width:0}
+.k32-cabinets .k32-drawer{position:relative;flex:1;min-height:64px;display:grid;grid-template-columns:45px 49px minmax(0,1fr) 9px;gap:8px;align-items:center;padding:6px 10px 6px 9px;border-bottom:2px solid #819174;box-shadow:inset 0 -1px #e5edd8;background:linear-gradient(100deg,#cdd3cd,#c0c9bd 95%,#acb8a7)}
+.k32-cabinets .k32-drawer-id{font:14px/1.4 ui-monospace,monospace;color:#3d5431;padding:2px 4px;background:#dce2d5;border:1px solid #a1b390;box-shadow:0 1px #f2f6e8;text-align:center}
+.k32-cabinets .k32-drawer-id small{display:block;font:12px/1.4 sans-serif;color:#597346;white-space:nowrap}
+.k32-cabinets .k32-drawer-handle{position:relative;display:flex;align-items:center;gap:3px;padding:4px 2px;border:0;background:transparent;min-width:46px;min-height:44px}
+.k32-cabinets .k32-handle-base{display:block;position:relative;width:26px;height:26px;border-radius:50%;background:radial-gradient(#506641 0 30%,#b0c59b 31% 50%,#405c31 51% 58%,#a8c18f 60%);border:1px solid #6b8556;box-shadow:1px 1px 1px #eaf3dd}
+.k32-cabinets .k32-handle-base i{position:absolute;left:10px;top:2px;width:7px;height:27px;border-radius:3px;background:linear-gradient(90deg,#233e19,#587547,#1d3712);border:1px solid #243b17;transform-origin:3px 10px;transform:rotate(-55deg);box-shadow:1px 1px 1px #4e663e}
+.k32-cabinets .handle-on .k32-handle-base i{transform:rotate(-105deg)}
+.k32-cabinets .k32-drawer-handle b{font:12px ui-monospace,monospace;color:#3c582a;position:absolute;right:0;bottom:0}
+.k32-cabinets .k32-drawer-module{display:flex;flex-direction:column;gap:2px;padding:3px 5px 3px;background:linear-gradient(120deg,#344b38,#223b29);border:2px solid #576f48;box-shadow:0 1px #dce9cd;min-width:0;color:#b6cca5;line-height:1.1}
+.k32-cabinets .k32-drawer-module-heading{font-size:12px;letter-spacing:.3px;white-space:nowrap;color:#adc897}
+.k32-cabinets .k32-drawer-mini-lights{display:flex;gap:11px;align-items:center;margin-top:2px}
+.k32-cabinets .k32-drawer-mini-lights .k32-pilot{flex-direction:row;gap:4px}.k32-cabinets .k32-drawer-mini-lights .k32-pilot>span{font-size:14px;color:#afc69d}
+.k32-cabinets .k32-drawer-mini-lights .k32-pilot-lens{width:9px;height:9px;border-width:1px;box-shadow:none;background:#5a7549}.k32-cabinets .k32-drawer-mini-lights .k32-pilot-lens.red{background:#7d4d39}.k32-cabinets .k32-drawer-mini-lights .k32-pilot-lens.green.lit{background:#80c76b}.k32-cabinets .k32-drawer-mini-lights .k32-pilot-lens.red.lit{background:#e07853}
+.k32-cabinets .k32-drawer-state{font-size:14px;color:#d0dfc2;white-space:nowrap}
+.k32-cabinets .k32-inspection-door-button{display:flex;gap:8px;align-items:center;justify-content:space-between;width:100%;min-height:40px;background:linear-gradient(#c5cfc0,#b0bda6);border:0;border-bottom:2px solid #819373;padding:7px 14px;font-size:14px}
+.k32-cabinets .k32-inspection-door-button>span:nth-child(2){flex:1;text-align:left}.k32-cabinets .k32-small-door-mark{font-size:20px;line-height:1}
+.k32-cabinets .k32-cabinet-inside{position:relative;flex:1;width:100%;padding:16px 18px 30px;background:linear-gradient(90deg,#849775,#b2bdaa 4%,#bdc9b2 92%,#81986f);box-shadow:inset 7px 0 12px #3b562847,inset -5px 0 9px #3d572d55}
+.k32-cabinets .k32-internal-view-label{display:block;font-size:12px;letter-spacing:.4px;background:#cbdabb;border:1px solid #90a67a;padding:3px 5px;text-align:center;color:#3e5a2c}
+.k32-cabinets .k32-busbar-zone{display:flex;flex-direction:column;gap:9px;padding:24px 2px 20px}
+.k32-cabinets .k32-busbar{display:flex;align-items:center;justify-content:space-around;height:20px;border:1px solid #a97a40;background:linear-gradient(#d7a367,#a97740 50%,#c99355);box-shadow:1px 2px 2px #3b552b44;color:#3d3d22}
+.k32-cabinets .k32-busbar b{font:12px ui-monospace,monospace;padding:1px 4px;background:#e3c56b;min-width:29px}.k32-cabinets .bus-1 b{background:#6aa573}.k32-cabinets .bus-2 b{background:#cc7967}
+.k32-cabinets .k32-busbar i{width:10px;height:10px;border-radius:50%;border:1px solid #7e6a39;background:conic-gradient(#b3aa7b,#766d4b,#b3aa7b)}
+.k32-cabinets .k32-internal-equipment{position:relative;display:flex;flex-direction:column;align-items:center;min-height:265px;width:100%;background:transparent;border:0;padding:12px 0 0}
+.k32-cabinets .k32-inside-rail{position:absolute;top:51px;height:24px;width:100%;background:linear-gradient(#8d9c7d,#d6dfc6 30%,#889c75 40% 60%,#d1dcc0 70%,#7d946b);border:1px solid #7b916b;box-shadow:0 2px 3px #4c662e44}
+.k32-cabinets .k32-internal-mccb{position:relative;display:flex;justify-content:center;align-items:center;gap:9px;flex-wrap:wrap;width:125px;min-height:118px;border:4px solid #536641;background:linear-gradient(135deg,#435936,#263f21);box-shadow:2px 4px 3px #4c632f55;color:#d2dfc6;padding:25px 10px 14px}
+.k32-cabinets .k32-internal-mccb>b{font:12px ui-monospace,monospace;position:absolute;left:6px;top:5px;color:#bdcfa9}
+.k32-cabinets .k32-internal-mccb>i{display:block;width:20px;height:34px;background:linear-gradient(#39542b,#6c8c56 20% 45%,#294621 46%);border:1px solid #839b6a;border-radius:2px}
+.k32-cabinets .k32-internal-mccb>small{font-size:14px;display:block;flex-basis:100%;margin-top:5px}
+.k32-cabinets .k32-inside-wires{display:flex;justify-content:space-between;gap:24px;height:85px;width:97px}
+.k32-cabinets .k32-inside-wires i{display:block;width:6px;height:100%;background:#d6bd55;border-inline:1px solid #a39448}.k32-cabinets .k32-inside-wires i:nth-child(2){background:#659c64;border-color:#446c48}.k32-cabinets .k32-inside-wires i:nth-child(3){background:#c77761;border-color:#9c574c}
+.k32-cabinets .k32-inside-terminals{padding:9px 10px;letter-spacing:4px;width:100%;background:repeating-linear-gradient(90deg,#5b7346 0 18px,#bdcea6 18px 20px);border:1px solid #526c3c;color:#e6efdc;font:12px ui-monospace,monospace;white-space:nowrap}
+.k32-cabinets .k32-inside-earth{display:flex;align-items:center;justify-content:space-around;min-height:22px;background:linear-gradient(#dca768,#b08349,#d4a266);border:1px solid #a97b40;color:#3f4e27;margin-top:25px;position:relative}
+.k32-cabinets .k32-inside-earth>span{position:absolute;bottom:100%;left:0;font-size:12px;color:#45622f;white-space:nowrap;padding-bottom:4px}
+.k32-cabinets .k32-inside-earth i{width:12px;height:12px;border-radius:50%;background:#7ea05e;border:2px solid #d5cf7a;box-shadow:inset 0 0 0 1px #4c6c34}
+.k32-cabinets .k32-inside-note{display:block;position:absolute;bottom:12px;left:12px;right:12px;text-align:center;font-size:12px;color:#476433;line-height:1.5}
+@media(min-width:1500px){.k32-cabinets .k32-metal-compartment{min-height:355px}.k32-cabinets .k32-outgoing-body{min-height:610px}.k32-cabinets .k32-drawer{padding-inline:13px;gap:11px}.k32-cabinets .k32-incoming-top{gap:20px}.k32-cabinets .k32-multimeter{padding:7px}.k32-cabinets .k32-led-row b{font-size:25px}.k32-cabinets .k32-main-buttons{gap:16px}.k32-cabinets .k32-breaker-window{margin-top:20px}}
+@media(max-width:1050px){.k32-cabinets .k32-cabinet-nameplate{gap:4px;padding-inline:5px}.k32-cabinets .k32-cabinet-nameplate button>span{font-size:14px;letter-spacing:0}.k32-cabinets .k32-cabinet-nameplate small{display:none}.k32-cabinets .k32-cabinet-nameplate b{margin-left:1px}.k32-cabinets .k32-metal-compartment{padding-inline:10px}.k32-cabinets .k32-incoming-top{gap:8px}.k32-cabinets .k32-pilot-row{gap:9px}.k32-cabinets .k32-drawer{grid-template-columns:34px 38px minmax(0,1fr) 7px;gap:5px;padding-inline:6px}.k32-cabinets .k32-drawer-mini-lights{gap:7px}.k32-cabinets .k32-drawer-mini-lights .k32-pilot>span{display:none}.k32-cabinets .k32-drawer-module-heading{font-size:14px}.k32-cabinets .k32-drawer-id{padding-inline:1px}.k32-cabinets .k32-drawer-id small{font-size:14px}.k32-cabinets .k32-drawer-handle{min-width:35px}.k32-cabinets .k32-capacitor-status{gap:8px}.k32-cabinets .k32-compensation-lights{gap:10px}.k32-cabinets .k32-main-buttons{gap:5px}.k32-cabinets .k32-push-button>span:last-child{max-width:60px;font-size:14px}.k32-cabinets .k32-cap-supply-buttons{gap:4px}}
+@media(max-width:650px){.k32-cabinets{grid-template-columns:repeat(3,minmax(230px,1fr))}.k32-cabinets .k32-cabinet-nameplate button>span{font-size:16px}.k32-cabinets .k32-cabinet-nameplate small{display:block}.k32-cabinets .k32-push-button>span:last-child{font-size:14px;max-width:60px}.k32-cabinets .k32-drawer{grid-template-columns:39px 44px minmax(0,1fr) 9px;gap:7px}.k32-cabinets .k32-drawer-mini-lights .k32-pilot>span{display:inline}.k32-cabinets .k32-drawer-id small{font-size:14px}}
+
+:root{color-scheme:light;--ink:#1b3440;--muted:#61747f;--line:#d5e0e5;--paper:#fff;--surface:#edf2f4;--accent:#e7bc4c;--green:#177952;--red:#b64336;--blue:#276b92;--dark:#193b49;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;font-size:16px;line-height:1.55}*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--surface)}button,input,select{font:inherit;color:inherit}button,.button{border:1px solid #cbd6dc;background:#fff;border-radius:6px;padding:8px 13px;cursor:pointer;line-height:1.4;text-decoration:none;display:inline-flex;justify-content:center;align-items:center;gap:7px;min-height:38px}button:hover,.button:hover{background:#f3f7f8}button:disabled{opacity:.5;cursor:default}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #427bb6;outline-offset:3px}button[aria-pressed=true],button[aria-selected=true]{background:var(--dark);border-color:var(--dark);color:#fff}.primary{background:var(--dark);color:#fff;border-color:var(--dark)}.primary:hover{background:#254f60}.accent{background:#f6d575;border-color:#c5a147}.accent:hover{background:#f9dd8e}a{color:#21688a;text-underline-offset:3px}[hidden]{display:none!important}.app-top{padding:14px 24px;display:flex;align-items:center;gap:26px;background:#fff;border-bottom:1px solid var(--line);flex-wrap:wrap}.lab-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-weight:700;white-space:nowrap}.lab-brand b{display:grid;place-items:center;width:37px;height:40px;background:var(--ink);color:var(--accent);border-radius:8px;font-size:29px}.lab-brand small{display:block;color:var(--muted);font-size:12px;font-weight:400}.page-title{flex:1}.page-title h1{font-size:20px;margin:0;font-weight:650}.page-title>span{font-size:13px;color:var(--muted)}.app-top nav{display:flex;gap:7px;flex-wrap:wrap}.app-top nav>*{font-size:14px}.session-bar{display:flex;gap:14px;align-items:center;padding:10px 24px;background:#f8fafb;border-bottom:1px solid var(--line);flex-wrap:wrap}.session-bar>div:first-child{font-weight:600}.stage-number{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;margin-right:8px;background:#e6c45f;border-radius:50%;font-size:14px}.simulation-label{font-size:12px;color:#725b27;border:1px solid #decd9f;border-radius:4px;padding:2px 6px}.mode-buttons{margin-left:auto;display:flex;gap:4px}.mode-buttons button,.session-bar>button{padding:5px 10px;font-size:14px}.work-area{display:grid;grid-template-columns:minmax(0,1fr) 336px;max-width:1800px;margin:auto;gap:20px;padding:20px 24px;align-items:start}.cabinet-workspace{min-width:0}.workspace-heading{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:15px}.workspace-heading h2{margin:2px 0 0;font-size:18px}.eyebrow{font-size:12px;letter-spacing:1.1px;color:var(--muted)}.view-picker{display:flex;gap:5px}.view-picker button{font-size:14px;padding:6px 12px}.floor-mark{margin-top:0;border-top:8px solid transparent;border-image:repeating-linear-gradient(45deg,#cfad38 0 12px,#3b474b 12px 24px) 8;display:flex;justify-content:space-between;align-items:center;padding:12px 18px;background:repeating-linear-gradient(90deg,#263f49 0 2px,#2a454f 2px 8px);color:#e1ebee;font-size:14px}.equipment-note{font-size:13px;color:var(--muted);padding:11px 1px}.task-sidebar{border:1px solid var(--line);border-radius:9px;background:#fff;overflow:hidden}.sidebar-tabs{display:flex;border-bottom:1px solid var(--line);padding:9px;gap:5px}.sidebar-tabs button{flex:1;font-size:14px}.sidebar-foot{padding:12px 16px;border-top:1px solid var(--line);color:var(--muted);font-size:12px;background:#f8fafb}#guide-panel,#log-panel{padding:18px}#guide-panel h2{font-size:18px;margin:0 0 6px}#guide-panel h3{font-size:15px;margin:18px 0 8px}#guide-panel p{margin:0 0 12px;font-size:14px}.guide-step-label{color:var(--muted);font-size:12px;margin-bottom:5px}.completion-summary{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;margin:14px 0 5px}.completion-track{height:5px;background:#edf1f3;border-radius:5px;overflow:hidden}.completion-track span{height:100%;display:block;background:var(--green)}.check-list{list-style:none;padding:0;margin:13px 0;display:grid;gap:9px}.check-list li{font-size:14px;display:flex;align-items:start;gap:8px}.check-list i{border:1px solid #bbcbd3;border-radius:50%;flex:none;width:19px;height:19px;font-style:normal;text-align:center;line-height:17px;font-size:12px;margin-top:1px}.check-list .done i{background:#e3f3eb;border-color:#95b9a5;color:#166441}.check-list .done{color:#397457}.phase-hint{border-left:3px solid var(--accent);padding:9px 10px;background:#fbf6e8;color:#685323;font-size:14px;margin:13px 0}.prep-fieldset{border:0;padding:0;margin:0 0 14px}.prep-fieldset legend{font-weight:600;font-size:14px;padding:0;margin-bottom:6px}.prep-options{display:grid;grid-template-columns:1fr 1fr;gap:7px}.prep-options label{display:flex;align-items:center;gap:6px;font-size:14px}.prep-options input{accent-color:var(--green);width:17px;height:17px}.prep-fieldset button{font-size:14px;margin-top:10px;width:100%}.panel-actions{display:flex;gap:7px;flex-wrap:wrap}.panel-actions button{font-size:14px}.panel-actions button.full{width:100%}.guide-small{font-size:12px!important;color:var(--muted)}.operation-title{display:flex;gap:10px;justify-content:space-between;align-items:center}.operation-title h3{font-size:16px;margin:0}.operation-title span{color:var(--muted);font-size:13px}.op-section{background:#fff;border:1px solid var(--line);border-radius:8px;padding:16px 18px;margin-top:6px}.op-section+.op-section{margin-top:10px}.op-section p{font-size:14px;margin:7px 0 12px;color:var(--muted)}.op-tabs{display:flex;gap:5px;flex-wrap:wrap;margin:11px 0 14px}.op-tabs button{font-size:14px;padding:6px 11px}.measure-grid{display:grid;grid-template-columns:minmax(180px,1fr) minmax(200px,1fr);gap:18px;align-items:start}.meter-device{background:linear-gradient(125deg,#dfb943,#f6d76d 44%,#d1a936);border:3px solid #a68c37;border-radius:15px;padding:15px 15px 18px;max-width:255px;box-shadow:inset 0 0 0 4px #f7dd86,0 3px 6px #263e4818}.meter-device .meter-screen{background:#c9d3bb;color:#243b2b;border:4px solid #303b37;border-radius:3px;font:30px/1.5 ui-monospace,monospace;text-align:right;padding:0 8px;min-height:55px}.meter-caption{font-size:13px;text-align:center;color:#4d482a;margin-bottom:8px}.meter-device label{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:13px;margin-top:12px}.meter-device select{font-size:14px;border:1px solid #a1842f;padding:5px 6px;border-radius:4px;background:#fffbed}.measurement-actions{display:flex;gap:6px;flex-wrap:wrap}.measurement-actions button{font-size:14px}.temperature-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}.temperature-grid button{display:flex;flex-direction:column;align-items:start;text-align:left;background:#f5f8fa;font-size:13px;padding:9px}.temperature-grid button b{font-size:17px;font-variant-numeric:tabular-nums}.temperature-grid .measured{border-color:#6e9e86;background:#eaf5ee}.temperature-grid .hot{color:#9e362b;background:#fff0eb;border-color:#dfb2a7}.ground-check{display:flex;align-items:center;gap:10px;margin:12px 0;padding:12px;background:#eef5f3;color:#2f5c4d;font-size:14px}.ground-check:before{content:'⏚';font-size:30px}.inspection-list{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.inspection-list button{justify-content:start;text-align:left;font-size:14px}.status-chip{font-size:12px;padding:3px 7px;border-radius:4px;background:#ebf1f4;color:#536c79}.feedback{padding:12px 15px;border:1px solid #b7cbd4;background:#e6eef3;border-radius:7px;margin-top:12px;font-size:14px}.feedback.error{background:#fff0e9;border-color:#e0b3a5;color:#924832}.feedback.success{background:#eaf6ed;border-color:#accdb4;color:#306647}.operation-log{list-style:none;padding:0;margin:0;display:grid;gap:12px;max-height:650px;overflow:auto}.operation-log li{border-left:2px solid #9db8a8;padding-left:9px;font-size:13px}.operation-log li.blocked{border-color:#c68f7c;color:#8f4b39}.operation-log li span{display:block;font-size:11px;color:var(--muted);margin-bottom:3px}.page-foot{display:flex;justify-content:space-between;gap:16px;max-width:1800px;margin:auto;padding:0 24px 20px;font-size:12px;color:var(--muted);align-items:center}.text-link{padding:0;min-height:0;border:0;background:none;color:#376d86;font-size:13px}.text-link:hover{background:transparent;text-decoration:underline}dialog{border:1px solid #bccfd9;box-shadow:0 20px 90px #19313e55;border-radius:10px;width:850px;max-width:calc(100% - 24px);max-height:88vh;padding:0;color:var(--ink)}dialog::backdrop{background:#1b343f66;backdrop-filter:blur(3px)}dialog>header{display:flex;justify-content:space-between;align-items:center;padding:17px 22px;border-bottom:1px solid var(--line)}dialog h2{font-size:20px;margin:0}.document-body{padding:20px 24px}.document-body p,.document-body li{font-size:14px}.document-body h3{font-size:17px;margin:20px 0 9px}.document-note{background:#f6f1e2;padding:12px 15px;border-radius:5px;margin:0}.source-checks{columns:2;column-gap:30px;padding-left:22px}.source-checks li{break-inside:avoid;padding:3px 0}.source-list{padding-left:22px}.source-list p{color:var(--muted);margin:5px 0 14px}.single-line-svg{display:block;width:100%;height:auto;max-height:520px;background:#e7edf0}.single-line-svg text{font-family:inherit;fill:#274858;font-size:18px}.single-line-svg .live{stroke:#c98720}.single-line-svg .dead{stroke:#7d9099}.single-line-svg .source-text{fill:#946727}.complete-message{padding:15px;background:#eaf6ee;border:1px solid #a8c9b5;border-radius:6px;color:#2a6445;margin-bottom:14px}.complete-message strong{display:block;margin-bottom:5px}.narrow-warning{font-size:12px;color:var(--muted)}
+@media(min-width:1500px){.work-area{grid-template-columns:minmax(0,1fr) 360px;gap:26px}.task-sidebar{position:sticky;top:15px}.cabinet-workspace{max-width:1150px;margin:auto;width:100%}}
+@media(max-width:1100px){.app-top{gap:15px;padding:12px 16px}.page-title h1{font-size:18px}.work-area{grid-template-columns:minmax(0,1fr) 300px;gap:14px;padding:16px}.session-bar{padding-inline:16px}.app-top nav{gap:5px}.app-top nav>*{font-size:13px;padding:7px 9px}.lab-brand>span{display:none}.temperature-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.workspace-heading{align-items:flex-start}.workspace-heading h2{font-size:17px}.view-picker button{font-size:13px;padding:6px 8px}}
+@media(max-width:850px){.work-area{grid-template-columns:1fr;gap:16px}.task-sidebar{position:static}.app-top{gap:10px}.page-title{min-width:220px}.app-top nav{margin-left:auto}.mode-buttons{margin-left:0}.session-bar{gap:9px}.workspace-heading{align-items:center}.page-foot{padding-inline:16px}.task-sidebar #guide-panel{display:block}.operation-log{max-height:300px}}
+@media(max-width:540px){.app-top{padding:10px 12px}.lab-brand{display:none}.page-title{min-width:0}.page-title h1{font-size:17px}.page-title>span{font-size:11px}.app-top nav{width:100%;margin:0}.app-top nav>*{flex:1;font-size:12px;padding:6px}.work-area{padding:12px 9px}.session-bar{padding:9px 12px}.simulation-label{display:none}.session-bar>button,.mode-buttons button{font-size:12px}.session-bar>div:first-child{width:100%;font-size:14px}.workspace-heading{margin-bottom:10px;gap:8px}.eyebrow{font-size:10px}.workspace-heading h2{font-size:15px}.view-picker button{font-size:12px;padding:5px 8px}.op-section{padding:13px 12px}.measure-grid{grid-template-columns:1fr}.temperature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.inspection-list{grid-template-columns:1fr}.source-checks{columns:1}.document-body{padding:17px}.document-body p,.document-body li{font-size:13px}.page-foot{display:block}.page-foot button{margin-top:6px}.equipment-note{font-size:12px}.floor-mark{font-size:12px;padding:10px}.operation-title{flex-wrap:wrap}}
+
+/* A selected cabinet stays readable on compact screens; the selector below
+   the equipment switches cabinets without adding a horizontal scrollbar. */
+.compact-cabinet-picker{display:none;gap:5px;margin:0 0 12px}.compact-cabinet-picker button{font-size:14px;flex:1;padding:7px}
+@media(min-width:851px) and (max-width:1180px){.work-area{grid-template-columns:minmax(0,1fr) 310px}.k32-cabinets .k32-metal-compartment{min-height:335px}}
+@media(max-width:1180px){.compact-cabinet-picker{display:flex}.k32-cabinets{grid-template-columns:minmax(0,1fr);max-width:380px;margin-inline:auto}.k32-cabinets .k32-cabinet:not(.is-selected){display:none}.k32-cabinets .k32-cabinet-nameplate small{display:block}.k32-cabinets .k32-incoming-top{gap:22px}.k32-cabinets .k32-metal-compartment{min-height:320px}.k32-cabinets .k32-lower-door{min-height:175px}.k32-cabinets .k32-outgoing-body{min-height:540px}.k32-cabinets .k32-drawer{grid-template-columns:45px 49px minmax(0,1fr) 9px;gap:10px;padding-inline:12px}.k32-cabinets .k32-drawer-mini-lights .k32-pilot>span{display:inline}}
+@media(max-width:850px){.task-sidebar{grid-row:1}.task-sidebar #guide-panel{padding:14px}.prep-options{grid-template-columns:repeat(2,minmax(0,1fr))}.prep-fieldset{margin-bottom:10px}.prep-fieldset button{width:auto}.task-sidebar .check-list{gap:7px}.compact-cabinet-picker{margin-top:5px}}
+</style>
+</head>
+<body>
+<div id="k32-app">
+  <header class="app-top">
+    <a class="lab-brand" href="./index.html"><b aria-hidden="true">ϟ</b><span>电工实训室<small>K32 · 配电柜运行维护</small></span></a>
+    <div class="page-title"><h1>低压配电柜的运行维护</h1><span>按公开实物考培装置重绘 · 演示版</span></div>
+    <nav aria-label="演示操作"><a class="button" href="./index.html">K31 接线练习</a><button id="open-sources">任务与考评依据</button><button id="reset-demo">重新开始</button></nav>
+  </header>
+  <div class="session-bar"><div id="stage-label"></div><span class="simulation-label">虚拟状态与读数</span><div class="mode-buttons" aria-label="练习方式"><button id="guided-mode" aria-pressed="true">引导练习</button><button id="test-mode" aria-pressed="false">自主操作</button></div><button id="play-demo">观看完整演示</button></div>
+  <main class="work-area">
+    <section class="cabinet-workspace" aria-label="配电柜操作区">
+      <header class="workspace-heading"><div><span class="eyebrow">低压开关柜考位 / K32-01</span><h2>三柜实物面板</h2></div><div class="view-picker"><button id="view-front" aria-pressed="true">柜体正面</button><button id="view-diagram" aria-pressed="false">一次接线图</button></div></header>
+      <div id="cabinet-picker" class="compact-cabinet-picker" aria-label="选择操作柜体"></div>
+      <div id="cabinets"></div>
+      <div id="single-line" hidden></div>
+      <div class="floor-mark"><span>绝缘垫 · 操作区域</span><span id="bus-state">母线带电</span></div>
+      <div class="equipment-note">点击仪表查看，点击柜上按钮或抽屉手柄操作；下方操作区可切换柜内隔离点。进线电源侧始终按带电处理。</div>
+      <section id="operation-panel" aria-label="所选配电柜操作"></section>
+      <div class="feedback" id="feedback" role="status" aria-live="polite">先完成操作准备，再开始巡视。也可点击“观看完整演示”了解交互方式。</div>
+    </section>
+    <aside class="task-sidebar" aria-label="任务与操作记录">
+      <div class="sidebar-tabs" role="tablist" aria-label="练习信息"><button role="tab" id="tab-guide" aria-selected="true" aria-controls="guide-panel">操作指引</button><button role="tab" id="tab-log" aria-selected="false" aria-controls="log-panel">操作记录</button></div>
+      <section id="guide-panel" role="tabpanel" aria-labelledby="tab-guide"></section>
+      <section id="log-panel" role="tabpanel" aria-labelledby="tab-log" hidden></section>
+      <footer class="sidebar-foot">显示公开考评流程的完成情况；不换算北京考试分数。</footer>
+    </aside>
+  </main>
+  <footer class="page-foot"><span>二维操作演示 · 实物动作、工具手感及现场安全确认需实训</span><button class="text-link" id="sources-bottom">查看资料来源与演示边界</button></footer>
+</div>
+<dialog id="sources-dialog" aria-labelledby="sources-title">
+  <header><h2 id="sources-title">任务与考评依据</h2><button id="close-sources" aria-label="关闭任务与考评依据">关闭</button></header>
+  <div class="document-body">
+    <p class="document-note">本演示依据公开考位配置、考评流程和实物考培装置资料整理。尚未取得北京新版 K32-01 完整任务书及精确配分表，以下清单不是北京官方评分表。</p>
+    <h3>已核实的考评操作项目</h3>
+    <ol class="source-checks"><li>劳动防护用品穿戴与检查</li><li>工器具、仪器仪表的选择与检查</li><li>准备记录单</li><li>仪表读数巡视、记录与分析</li><li>指示灯、分合闸和储能状态巡视</li><li>动作信号与开关位置核对</li><li>保护接地连接和标识检查</li><li>至少五个位置红外测温并记录</li><li>柜内元器件及可见异常检查</li><li>柜体、柜门及密封条检查</li><li>停送电操作</li><li>发热点定位和处理</li><li>使用干燥毛刷清洁除尘</li><li>保护装置功能仿真测试</li><li>工器具归位及场地清理</li></ol>
+    <h3>资料来源</h3>
+    <ul class="source-list">
+      <li><a href="https://www.mem.gov.cn/gk/zfxxgkpt/fdzdgknr/202505/W020250515646025020916.pdf#page=25" target="_blank" rel="noopener">应急管理部《安全生产考试机构和考试点管理规定》附件，第 25 页</a><p>设备配置依据：进线、出线、补偿柜各一台；可选 GCS、MNS、GCK、GGD。该附件未规定按钮坐标。</p></li>
+      <li><a href="https://www.ccgp-neimenggu.gov.cn/gpx-bid-file/TSET/zone/2024/10/27/project/gpx-template/402881d2997bc7c0019a8f9e5316322a.pdf?accessCode=43609efceaa6d60136306f7c992c75cc#page=64" target="_blank" rel="noopener">政府采购公开附件《AI 考评系统建设数据规范》，2025 年 8 月，第 64～69 页</a><p>操作清单依据：15 项巡视、停送电及维护操作；明确防护缺失的否决要求。其“评分明细”为识别数据字段，未提供逐项配分。</p></li>
+      <li><a href="https://www.obr456.com/index.php?a=index&amp;aid=135&amp;c=View&amp;m=home" target="_blank" rel="noopener">北京欧倍尔低压电工作业实操考培平台，K32 装置照片</a><p>外观参考：MNS 进线柜、GGD 电容柜、MNS 抽屉出线柜。本页为自行绘制，未转载厂商照片，也未证实与北京某考点完全一致。</p></li>
+    </ul>
+    <h3>演示规则与资料原文的区别</h3>
+    <p>公开资料明确三柜停电先后为电容柜、出线柜、进线柜；柜内停电先分开关再拉隔离刀闸，送电先合刀闸再合开关。本演示按逆向设置整体恢复送电，并增加挂牌、仪表有效性确认、逐点验电和维护区联锁。这些是演示的安全前置条件，不作为已核实的北京评分条款。</p>
+    <p>本演示用一条电源、八路出线、六路电容指示和固定异常点展示交互。电压、电流、温度均为模拟数据；不计算电弧、实际故障电流、放电过程或保护整定。功能测试使用隔离的虚拟测试指令，不指导在真实设备上短接。</p>
+  </div>
+</dialog>
+<script>/*
+ * K32 demonstration model. The checklist follows the published AI-assessment
+ * operation categories; the gates below are explicit simulator safeguards,
+ * not an assertion about Beijing's unpublished point allocation.
+ *
+ * The upstream side stays energized. Maintenance actions concern only the
+ * isolated outgoing compartment. No action models physically shorting a supply.
+ */
+const K32Model = (() => {
+  'use strict';
+  const PPE = ['helmet', 'clothes', 'gloves', 'shoes'];
+  const TOOLS = ['torch', 'screwdriver', 'rod', 'meter', 'thermometer'];
+  const PHASES = ['A', 'B', 'C', 'N'];
+  const POINTS = ['T1', 'T2', 'T3', 'T4', 'T5'];
+  const CABINETS = ['incoming', 'capacitor', 'outgoing'];
+  const copy = value => JSON.parse(JSON.stringify(value));
+  const allOff = s => !s.incomingOn && !s.capacitorOn && s.feedersOn.every(on => !on);
+  const allIsolated = s => CABINETS.every(id => s.isolated[id]);
+  const allConnected = s => CABINETS.every(id => !s.isolated[id]);
+  const isPrepared = s => Object.values(s.prepared).every(Boolean);
+  const isInspected = s => ['meters', 'signals', 'position', 'earth', 'internal', 'body'].every(id => s.inspections[id]) && POINTS.every(id => s.inspections.temperature.includes(id));
+  const repairsDone = s => s.hotFixed && s.dusted && s.protectionTested;
+  const deadConfirmed = s => allOff(s) && allIsolated(s) && s.tagged && s.testerProved && PHASES.every(id => s.verified.includes(id));
+  const restoreReady = s => repairsDone(s) && !s.maintenanceOpen && s.toolsReturned && !s.tagged;
+  const fullyRunning = s => allConnected(s) && s.incomingOn && s.capacitorOn && s.feedersOn.every(Boolean) && s.capMode === 'auto';
+
+  function createState() {
+    return {
+      incomingOn: true,
+      capacitorOn: true,
+      feedersOn: Array(8).fill(true),
+      capMode: 'auto',
+      isolated: {incoming: false, capacitor: false, outgoing: false},
+      tagged: false,
+      maintenanceOpen: false,
+      prepared: {ppe: false, tools: false, record: false},
+      inspections: {meters: false, signals: false, position: false, earth: false, temperature: [], internal: false, body: false},
+      verified: [],
+      testerProved: false,
+      hotFixed: false,
+      dusted: false,
+      protectionTested: false,
+      toolsReturned: false,
+      completed: false,
+      checkpoints: {shutdown: false, isolated: false, verified: false, maintenance: false, restored: false},
+      logs: []
+    };
+  }
+
+  function getReadings(s) {
+    const busOn = s.incomingOn && !s.isolated.incoming;
+    const feeds = s.feedersOn.filter(Boolean).length;
+    const loads = busOn && !s.isolated.outgoing ? feeds : 0;
+    const compensation = busOn && s.capacitorOn && !s.isolated.capacitor && s.capMode !== 'off';
+    return {
+      sourceVoltage: 380,
+      busVoltage: busOn ? 380 : 0,
+      outgoingVoltage: busOn && !s.isolated.outgoing ? 380 : 0,
+      current: loads ? Number((loads * 5.25).toFixed(2)) : 0,
+      powerFactor: loads ? (compensation ? 0.96 : 0.82) : null,
+      feederVoltages: s.feedersOn.map(on => busOn && !s.isolated.outgoing && on ? 380 : 0),
+      temperatures: {T1: 34.2, T2: 35.6, T3: s.hotFixed ? 36.8 : 82.4, T4: 33.5, T5: 34.9},
+      note: '演示参数，非现场实测值；进线电源侧始终有电。'
+    };
+  }
+
+  function getProgress(s) {
+    const checks = [
+      {id: 'ppe', label: '劳动防护用品检查与穿戴', done: s.prepared.ppe},
+      {id: 'tools', label: '工器具与仪表检查', done: s.prepared.tools},
+      {id: 'record', label: '准备记录单', done: s.prepared.record},
+      {id: 'meters', label: '巡视并记录仪表', done: s.inspections.meters},
+      {id: 'signals', label: '指示灯与储能状态', done: s.inspections.signals},
+      {id: 'position', label: '动作信号与开关位置', done: s.inspections.position},
+      {id: 'earth', label: '保护接地连接与标识', done: s.inspections.earth},
+      {id: 'temperature', label: '五个测温点与记录', done: POINTS.every(id => s.inspections.temperature.includes(id))},
+      {id: 'internal', label: '内部可见缺陷巡视', done: s.inspections.internal},
+      {id: 'body', label: '柜体与柜门检查', done: s.inspections.body},
+      {id: 'switching', label: '停送电操作完整周期', done: s.checkpoints.restored},
+      {id: 'hotspot', label: '处理演示发热点', done: s.hotFixed},
+      {id: 'dust', label: '干燥毛刷清洁除尘', done: s.dusted},
+      {id: 'protection', label: '仿真保护动作测试', done: s.protectionTested},
+      {id: 'cleanup', label: '工器具归位与场地清理', done: s.toolsReturned && s.completed}
+    ];
+    let stage, title, next;
+    if (!isPrepared(s)) {
+      stage = 'preparation'; title = '操作准备';
+      next = !s.prepared.ppe ? '先确认四类防护用品检查与穿戴。' : !s.prepared.tools ? '选择并检查本题工器具、仪表。' : '准备巡视与操作记录单。';
+    } else if (!isInspected(s)) {
+      stage = 'inspection'; title = '运行巡视';
+      const missing = checks.slice(3, 10).find(item => !item.done);
+      next = '完成' + missing.label + '；测温需逐一检查 T1～T5。';
+    } else if (!s.checkpoints.shutdown || !s.checkpoints.isolated) {
+      stage = 'shutdown'; title = '停电与隔离';
+      next = s.capacitorOn ? '先断开电容柜开关。' : s.feedersOn.some(Boolean) ? '断开出线柜各抽屉回路开关。' : s.incomingOn ? '最后断开进线柜总开关。' : '各柜开关分断后，操作对应隔离刀闸。';
+    } else if (!repairsDone(s)) {
+      stage = 'maintenance'; title = '验电与维护';
+      next = !s.tagged ? '在隔离位置悬挂禁止合闸标志。' : !s.testerProved ? '先在已知有电点确认验电器有效。' : !PHASES.every(id => s.verified.includes(id)) ? '正确选择交流电压挡和插孔，完成作业侧 A/B/C/N 验电。' : !s.maintenanceOpen ? '打开已隔离并确认无电的出线柜维护门。' : !s.hotFixed ? '处理演示发热点；仅限已确认无电的出线柜作业区。' : !s.dusted ? '使用干燥毛刷清洁作业区。' : '执行仿真保护自检，不进行真实短接。';
+    } else if (!s.checkpoints.restored) {
+      stage = 'restore'; title = '恢复送电';
+      next = s.maintenanceOpen ? '关闭出线柜维护门。' : !s.toolsReturned ? '清点并归位工器具。' : s.tagged ? '完成作业确认后解除标志。' : !allConnected(s) ? '先恢复各柜隔离刀闸，再操作开关。' : !s.incomingOn ? '先合进线柜总开关。' : s.feedersOn.some(on => !on) ? '合上出线柜各回路开关。' : !s.capacitorOn ? '最后投入电容柜。' : '将补偿控制器恢复自动状态。';
+    } else {
+      stage = 'finish'; title = s.completed ? '演示完成' : '收尾核对';
+      next = s.completed ? '本次操作已完成；可查看操作记录和遗漏、阻断提示。' : '核对运行状态和记录后，提交完成。';
+    }
+    const stageId = stage;
+    stage = {preparation: 1, inspection: 2, shutdown: 3, maintenance: 4, restore: 5, finish: 6}[stageId];
+    return {stage, stageId, title, next, done: checks.filter(item => item.done).length, total: checks.length, checks, completed: s.completed};
+  }
+
+  function act(previous, action, payload) {
+    const s = copy(previous);
+    let ok = true, severity = 'success', message = '';
+    const deny = text => { ok = false; severity = 'error'; message = text; };
+    const invalidateVerification = () => { s.verified = []; s.testerProved = false; };
+    const requirePreparation = () => {
+      if (!isPrepared(s)) { deny('操作前须完成防护用品、工器具检查和记录单准备。'); return false; }
+      return true;
+    };
+    const requireSwitching = () => {
+      if (!requirePreparation()) return false;
+      if (!isInspected(s)) { deny('先完成运行巡视和五点测温记录，再进入停送电操作。'); return false; }
+      return true;
+    };
+    const requireMaintenance = () => {
+      if (!requirePreparation()) return false;
+      if (!deadConfirmed(s) || !s.maintenanceOpen) {
+        deny('维护区须停电隔离、挂牌、验电器确认有效并完成四点验电，再打开维护门。进线电源侧仍有电。');
+        return false;
+      }
+      return true;
+    };
+    const requireRestore = () => {
+      if (!restoreReady(s)) { deny('恢复送电前须完成维护、关闭柜门、工具归位并解除标志。'); return false; }
+      if (!allConnected(s)) { deny('先合上各柜隔离刀闸，再合开关。'); return false; }
+      return true;
+    };
+
+    if (s.completed) {
+      deny('本次演示已结束，请重新开始后操作。');
+    } else if (action === 'prepare:ppe' || action === 'prepare:tools') {
+      const required = action === 'prepare:ppe' ? PPE : TOOLS;
+      const selected = Array.isArray(payload) ? payload : [];
+      if (!required.every(id => selected.includes(id))) deny(action === 'prepare:ppe' ? '须检查并正确穿戴安全帽、工作服、绝缘手套和绝缘鞋；此项属于公开资料明确的安全要求。' : '须选择并检查手电筒、螺丝刀、绝缘杆、万用表和红外测温仪。');
+      else { s.prepared[action === 'prepare:ppe' ? 'ppe' : 'tools'] = true; message = action === 'prepare:ppe' ? '已确认四类防护用品检查与穿戴。' : '已确认工器具与仪表检查。'; }
+    } else if (action === 'prepare:record') {
+      s.prepared.record = true; message = '已准备巡视与操作记录单。';
+    } else if (/^inspect:(meters|signals|position|earth|internal|body)$/.test(action)) {
+      if (requirePreparation()) {
+        const id = action.split(':')[1];
+        s.inspections[id] = true;
+        const readings = getReadings(s);
+        const notes = {
+          meters: '已记录母线 ' + readings.busVoltage + ' V、出线总电流 ' + readings.current + ' A、功率因数 ' + (readings.powerFactor === null ? '无负载' : readings.powerFactor.toFixed(2)) + '；均为仿真参数。',
+          signals: '已观察指示灯、分合闸及储能指示。',
+          position: '已核对动作信号与各开关位置。',
+          earth: '已观察保护接地连接与黄绿标识；不拆动带电设备接地连接。',
+          internal: '已通过观察视图巡视内部可见缺陷；此动作不表示打开带电隔室或触碰元件。',
+          body: '已检查柜体外观、柜门及密封条。'
+        };
+        message = notes[id];
+      }
+    } else if (action === 'inspect:temperature') {
+      if (requirePreparation()) {
+        if (!POINTS.includes(payload)) deny('请选择 T1～T5 中的一个测温点。');
+        else {
+          if (!s.inspections.temperature.includes(payload)) s.inspections.temperature.push(payload);
+          message = payload + ' 演示温度 ' + getReadings(s).temperatures[payload] + ' ℃，已加入记录。';
+        }
+      }
+    } else if (action === 'mode:capacitor') {
+      if (requireSwitching()) {
+        const modes = ['auto', 'manual', 'off'];
+        const mode = payload === undefined ? modes[(modes.indexOf(s.capMode) + 1) % modes.length] : payload;
+        if (!modes.includes(mode)) deny('补偿控制器状态无效。');
+        else { s.capMode = mode; message = '补偿控制器已切至' + ({auto: '自动', manual: '手动', off: '停止'})[mode] + '。'; }
+      }
+    } else if (/^(switch:(incoming|capacitor):(on|off)|switch:feeder:[0-7]:(on|off)|toggle:feeder:[0-7])$/.test(action)) {
+      if (requireSwitching()) {
+        const parts = action.split(':');
+        const isFeeder = parts[1] === 'feeder';
+        const index = isFeeder ? Number(parts[2]) : null;
+        const target = isFeeder ? 'feeder' : parts[1];
+        const before = target === 'incoming' ? s.incomingOn : target === 'capacitor' ? s.capacitorOn : s.feedersOn[index];
+        const on = parts[0] === 'toggle' ? !before : parts[parts.length - 1] === 'on';
+        if (on === before) message = '该开关已处于' + (on ? '合闸' : '分闸') + '状态。';
+        else if (!on) {
+          if (target === 'incoming' && (s.capacitorOn || s.feedersOn.some(Boolean))) deny('停电顺序：先电容柜，再出线柜，最后进线柜。');
+          else if (target === 'feeder' && s.capacitorOn) deny('先断开电容柜，再断出线回路。');
+          else {
+            if (target === 'incoming') s.incomingOn = false;
+            else if (target === 'capacitor') s.capacitorOn = false;
+            else s.feedersOn[index] = false;
+            invalidateVerification(); s.checkpoints.restored = false;
+            message = (target === 'incoming' ? '进线柜总开关' : target === 'capacitor' ? '电容柜开关' : '出线回路 ' + (index + 1)) + '已分闸。';
+          }
+        } else if (requireRestore()) {
+          if (target !== 'incoming' && !s.incomingOn) deny('送电先合进线柜，再合出线回路，最后投入电容柜。');
+          else if (target === 'capacitor' && s.feedersOn.some(value => !value)) deny('出线回路恢复后，最后投入电容柜。');
+          else {
+            if (target === 'incoming') s.incomingOn = true;
+            else if (target === 'capacitor') s.capacitorOn = true;
+            else s.feedersOn[index] = true;
+            invalidateVerification();
+            message = (target === 'incoming' ? '进线柜总开关' : target === 'capacitor' ? '电容柜开关' : '出线回路 ' + (index + 1)) + '已合闸。';
+          }
+        }
+      }
+    } else if (/^(isolate|restore-isolator):(incoming|capacitor|outgoing)$/.test(action)) {
+      if (requireSwitching()) {
+        const [kind, id] = action.split(':');
+        const opening = kind === 'isolate';
+        const breakerOn = id === 'incoming' ? s.incomingOn : id === 'capacitor' ? s.capacitorOn : s.feedersOn.some(Boolean);
+        if (opening && breakerOn) deny('本柜开关须先分闸，才能拉开隔离刀闸；不得用隔离刀闸切断负荷。');
+        else if (!opening && !restoreReady(s)) deny('维护完成、柜门关闭、工具归位并解除标志后，才可恢复隔离刀闸。');
+        else if (!opening && breakerOn) deny('合隔离刀闸前，应保持本柜开关分闸。');
+        else {
+          s.isolated[id] = opening;
+          invalidateVerification();
+          message = ({incoming: '进线柜', capacitor: '电容柜', outgoing: '出线柜'})[id] + '隔离刀闸已' + (opening ? '拉开。' : '合上。');
+        }
+      }
+    } else if (action === 'safety:tag') {
+      if (requirePreparation()) {
+        if (!allOff(s) || !allIsolated(s)) deny('先完成各柜开关分闸与隔离，再在演示隔离位置挂牌。');
+        else { s.tagged = true; message = '已在演示隔离位置悬挂“禁止合闸，有人工作”标志。'; }
+      }
+    } else if (action === 'safety:untag') {
+      if (!repairsDone(s) || s.maintenanceOpen || !s.toolsReturned) deny('维护完成、柜门关闭、工器具清点归位后，才可解除标志。');
+      else { s.tagged = false; message = '已核对作业结束并解除演示标志。'; }
+    } else if (action === 'safety:tester') {
+      if (requirePreparation()) { s.testerProved = true; message = '已在已知有电测试点确认验电器有效；此点不属于无电作业区。'; }
+    } else if (action === 'measure:dead') {
+      if (requirePreparation()) {
+        const p = payload || {};
+        if (!PHASES.includes(p.phase)) deny('仅可对已隔离的出线作业侧 A/B/C/N 测点进行无电确认；进线电源侧始终有电。');
+        else if (p.mode !== 'ACV' || p.redPort !== 'V' || p.blackPort !== 'COM') deny('验电须选择交流电压挡，黑表笔插 COM、红表笔插 V；电阻挡或电流插孔不得用于此测量。');
+        else if (!allOff(s) || !allIsolated(s) || !s.tagged) deny('无电确认前须完成停电、隔离与挂牌；不能把总开关分闸视为全部无电。');
+        else if (!s.testerProved) deny('先在已知有电点确认验电器有效。');
+        else {
+          if (!s.verified.includes(p.phase)) s.verified.push(p.phase);
+          message = '出线作业侧 ' + p.phase + ' 对 PE：0 V（仿真），已记录。进线电源侧仍有电。';
+        }
+      }
+    } else if (action === 'door:outgoing') {
+      if (s.maintenanceOpen) { s.maintenanceOpen = false; message = '出线柜维护门已关闭。'; }
+      else if (!deadConfirmed(s)) deny('停电、隔离、挂牌并完成有效验电前，不允许打开维护作业门。');
+      else { s.maintenanceOpen = true; s.toolsReturned = false; message = '已打开出线柜无电维护区；进线电源侧不属于本次作业范围。'; }
+    } else if (/^maintain:(hotspot|clean|protection)$/.test(action)) {
+      if (requireMaintenance()) {
+        const kind = action.split(':')[1];
+        s[{hotspot: 'hotFixed', clean: 'dusted', protection: 'protectionTested'}[kind]] = true;
+        message = kind === 'hotspot' ? '已处理无电作业区的演示发热点，并记录处理结果。' : kind === 'clean' ? '已用干燥毛刷清洁出线柜作业区。' : '仿真保护自检完成：虚拟故障信号触发保护反馈；未进行真实电源短接。';
+      }
+    } else if (action === 'finish:tools') {
+      if (!repairsDone(s) || s.maintenanceOpen) deny('完成维护并关闭柜门后，清点工器具归位。');
+      else { s.toolsReturned = true; message = '工器具已清点归位，演示作业区已清理。'; }
+    } else if (action === 'finish:complete') {
+      if (!fullyRunning(s) || !repairsDone(s) || !s.toolsReturned || s.maintenanceOpen || s.tagged) deny('请完成维护、工具归位、解除标志，并按顺序恢复三柜运行与自动补偿后提交。');
+      else { s.completed = true; message = '演示流程完成。已记录操作完成项及阻断提示；不生成未经核实的北京考试分数。'; }
+    } else {
+      deny('未识别的演示操作。');
+    }
+
+    if (ok) {
+      if (allOff(s)) s.checkpoints.shutdown = true;
+      if (allOff(s) && allIsolated(s)) s.checkpoints.isolated = true;
+      if (deadConfirmed(s)) s.checkpoints.verified = true;
+      if (repairsDone(s)) s.checkpoints.maintenance = true;
+      if (!fullyRunning(s)) s.checkpoints.restored = false;
+      if (restoreReady(s) && fullyRunning(s)) s.checkpoints.restored = true;
+    }
+    s.logs.push({action: typeof action === 'string' ? action : '', message, ok, severity});
+    s.logs = s.logs.slice(-200);
+    return {state: s, ok, message, severity};
+  }
+
+  return {createState, act, getProgress, getReadings};
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports = K32Model;
+if (typeof globalThis !== 'undefined') globalThis.K32Model = K32Model;
+
+/* Original, code-drawn cabinet faces based on a published three-cabinet training installation. */
+const K32CabinetArt = (() => {
+  const screw = '<i class="k32-screw" aria-hidden="true"></i>';
+  const warning = '<svg class="k32-electrical-warning" viewBox="0 0 42 38" aria-hidden="true"><path d="M21 2 40 35H2Z" fill="#f4d14d" stroke="#292b2a" stroke-width="2"/><path d="m23 9-9 13h7l-4 10 12-15h-8Z" fill="#292b2a"/></svg>';
+  const hinges = '<i class="k32-hinge k32-hinge-top" aria-hidden="true"></i><i class="k32-hinge k32-hinge-bottom" aria-hidden="true"></i>';
+  const vents = '<span class="k32-vent" aria-hidden="true"></span>';
+
+  function gauge(label, unit, value, max) {
+    const ticks = Array.from({length: 11}, (_, i) => {
+      const a = (-142 + i * 10.4) * Math.PI / 180;
+      const a2 = (-142 + i * 10.4) * Math.PI / 180;
+      const x = 70 + Math.cos(a) * 47, y = 81 + Math.sin(a) * 47;
+      const x2 = 70 + Math.cos(a2) * (i % 5 === 0 ? 37 : 41), y2 = 81 + Math.sin(a2) * (i % 5 === 0 ? 37 : 41);
+      return `<path d="M${x.toFixed(2)} ${y.toFixed(2)}L${x2.toFixed(2)} ${y2.toFixed(2)}"/>`;
+    }).join('');
+    const angle = (-142 + Math.max(0, Math.min(1, value / max)) * 104) * Math.PI / 180;
+    return `<span class="k32-gauge"><svg viewBox="0 0 140 106" role="img" aria-label="${label}，模拟读数 ${value} ${unit}"><rect x="5" y="4" width="130" height="98" rx="3" fill="#262c2b"/><path d="M12 11h116v75l-18 9H12Z" fill="#eceee7" stroke="#838a83"/><g fill="none" stroke="#555e58" stroke-width="1.1">${ticks}</g><text x="70" y="34" text-anchor="middle" fill="#303b36" font-size="21" font-family="sans-serif">${unit}</text><text x="27" y="74" fill="#545f58" font-size="12">0</text><text x="100" y="43" fill="#545f58" font-size="12">${max}</text><path d="M70 81L${(70 + Math.cos(angle) * 43).toFixed(2)} ${(81 + Math.sin(angle) * 43).toFixed(2)}" stroke="#313d36" stroke-width="1.5"/><circle cx="70" cy="81" r="3" fill="#4c5951"/></svg><span>${label}<br>${value} ${unit} · 模拟</span></span>`;
+  }
+
+  function lamp(color, active, label) {
+    return `<span class="k32-pilot"><i class="k32-pilot-lens ${color}${active ? ' lit' : ''}" aria-hidden="true"></i><span>${label}</span></span>`;
+  }
+
+  function pushButton(action, color, label) {
+    const faceLabel = label.endsWith('合闸') ? '合闸' : label.endsWith('分闸') ? '分闸' : label;
+    return `<button type="button" class="k32-push-button" data-action="${action}" aria-label="${label}"><span class="k32-push-head ${color}" aria-hidden="true"></span><span>${faceLabel}</span></button>`;
+  }
+
+  function cabinetHead(id, name, number, type, selected) {
+    return `<header class="k32-cabinet-nameplate">${screw}<button type="button" data-action="inspect:${id}" aria-label="查看${name}" aria-pressed="${selected}"><span>${name} <b>${number}</b></span><small>${type}</small></button>${screw}</header><div class="k32-service-strip"><span class="k32-card-slot">低压开关设备</span><i class="k32-quarter-lock" aria-hidden="true"></i></div>`;
+  }
+
+  function lowerDoor(label, id) {
+    return `<div class="k32-lower-door">${hinges}<span class="k32-door-card">${label}</span><i class="k32-door-lock" aria-hidden="true"></i>${warning}<div class="k32-lower-vents">${vents}${vents}</div><span class="k32-asset-label">AC 380/220 V · 50 Hz</span></div>`;
+  }
+
+  function electrical(s) {
+    const bus = s.incomingOn && !s.isolated.incoming;
+    const outgoing = bus && !s.isolated.outgoing;
+    const capacitor = bus && !s.isolated.capacitor && s.capacitorOn;
+    const compensation = capacitor && s.capMode !== 'off';
+    const loads = outgoing ? s.feedersOn.filter(Boolean).length : 0;
+    return {bus, outgoing, capacitor, compensation, current: Number((loads * 5.25).toFixed(2)), powerFactor: loads ? (compensation ? 0.96 : 0.82) : null};
+  }
+
+  function incoming(s) {
+    const on = !!s.incomingOn;
+    const power = electrical(s);
+    const voltage = power.bus ? 380 : 0;
+    const current = power.current;
+    const pf = power.powerFactor === null ? '— —' : power.powerFactor.toFixed(2);
+    return `<section class="k32-cabinet k32-incoming${s.selected === 'incoming' ? ' is-selected' : ''}" data-cabinet="incoming" aria-label="进线柜正面">
+      ${cabinetHead('incoming', '进线柜', '01', 'MNS · 参考柜型', s.selected === 'incoming')}
+      <div class="k32-incoming-control k32-metal-compartment">${hinges}
+        <div class="k32-incoming-top">
+          <button type="button" class="k32-multimeter" data-action="inspect:incoming" aria-label="查看进线柜仪表模拟读数">
+            <span class="k32-meter-brand">多功能电力仪表</span><span class="k32-led-row"><i>U</i><b>${voltage}</b><i>V</i></span><span class="k32-led-row"><i>I</i><b>${current}</b><i>A</i></span><span class="k32-led-row"><i>PF</i><b>${pf}</b><i></i></span><span class="k32-meter-caption">模拟读数</span>
+          </button>
+          <div class="k32-main-signals"><div class="k32-pilot-row">${lamp('red', power.bus, '合闸')}${lamp('green', !s.isolated.incoming && !on, '分闸')}${lamp('amber', power.bus, '母线')}</div><div class="k32-main-buttons">${pushButton('switch:incoming:on', 'red', '总开关合闸')}${pushButton('switch:incoming:off', 'green', '总开关分闸')}</div></div>
+        </div>
+        <div class="k32-breaker-window"><span class="k32-window-label">QF · 总断路器</span><div class="k32-air-breaker"><div class="k32-breaker-label">ACB <small>低压空气断路器</small></div><div class="k32-breaker-body"><div class="k32-breaker-settings"><i></i><i></i><i></i></div><span class="k32-breaker-mechanism ${on ? 'closed' : ''}"><b>${on ? 'I' : 'O'}</b><span>${on ? '合闸' : '分闸'}</span></span></div><span class="k32-breaker-state">机械位置 · ${on ? 'CLOSED' : 'OPEN'}</span></div><div class="k32-window-screws">${screw}${screw}</div></div>
+        ${s.tagged ? '<span class="k32-hanging-tag">禁止合闸<br><strong>有人工作</strong></span>' : ''}
+        <i class="k32-door-lock" aria-hidden="true"></i>
+      </div>
+      ${lowerDoor('进线电缆室', 'incoming')}
+      <div class="k32-cabinet-plinth"><span>01</span><span>进线单元</span></div>
+    </section>`;
+  }
+
+  function capacitor(s) {
+    const power = electrical(s);
+    const powered = power.capacitor;
+    const compensating = power.compensation;
+    const modeNames = {auto:'自动', manual:'手动', off:'退出'};
+    return `<section class="k32-cabinet k32-capacitor${s.selected === 'capacitor' ? ' is-selected' : ''}" data-cabinet="capacitor" aria-label="电容补偿柜正面">
+      ${cabinetHead('capacitor', '电容柜', '02', 'GGD · 参考柜型', s.selected === 'capacitor')}
+      <div class="k32-capacitor-control k32-metal-compartment">${hinges}
+        <button type="button" class="k32-double-meter" data-action="inspect:capacitor" aria-label="查看电容柜仪表模拟读数">${gauge('柜内电压', 'V', powered ? 380 : 0, 450)}${gauge('补偿电流', 'A', compensating ? 18 : 0, 50)}</button>
+        <div class="k32-capacitor-selector"><span class="k32-device-label">SA · 补偿方式</span><div class="k32-selector-labels"><span>手动</span><span>退出</span><span>自动</span></div><button type="button" class="k32-rotary-selector mode-${s.capMode}" data-action="mode:capacitor" aria-label="电容补偿方式：${modeNames[s.capMode]}，点击切换"><span class="k32-selector-ring"><i></i></span><b>${modeNames[s.capMode]}</b></button></div>
+        <div class="k32-capacitor-status"><div class="k32-compensation-controller"><span>无功补偿控制器</span><b>${powered && power.powerFactor !== null ? power.powerFactor.toFixed(3) : '— — —'}</b><small>cos φ · 模拟</small></div><div class="k32-cap-supply-buttons">${pushButton('switch:capacitor:on', 'red', '电容柜合闸')}${pushButton('switch:capacitor:off', 'green', '电容柜分闸')}</div></div>
+        <div class="k32-compensation-lights" aria-label="补偿级投入状态">${Array.from({length:6}, (_, i) => lamp('amber', compensating && i < 3, `${i + 1}级`)).join('')}</div><i class="k32-door-lock" aria-hidden="true"></i>
+      </div>
+      ${lowerDoor('电容器组', 'capacitor')}
+      <div class="k32-cabinet-plinth"><span>02</span><span>${s.capacitorOn ? '开关合位' : '开关分位'} · ${powered ? '有电' : '失电'}</span></div>
+    </section>`;
+  }
+
+  function drawer(i, closed, powered, controlPowered) {
+    return `<div class="k32-drawer${powered ? ' has-power' : ''}"><span class="k32-drawer-id">QF${i + 1}<small>回路 ${i + 1}</small></span><button type="button" class="k32-drawer-handle${closed ? ' handle-on' : ''}" data-action="toggle:feeder:${i}" aria-label="出线回路 ${i + 1}：${closed ? '合闸，点击分闸' : '分闸，点击合闸'}"><span class="k32-handle-base"><i></i></span><b>${closed ? 'I' : 'O'}</b></button><span class="k32-drawer-module"><span class="k32-drawer-module-heading">电动机馈线</span><span class="k32-drawer-mini-lights">${lamp('red', powered, '运行')}${lamp('green', controlPowered && !closed, '分位')}</span><span class="k32-drawer-state">${closed ? (powered ? '合位 · 有电' : '合位 · 无电') : '分闸'}</span></span><i class="k32-quarter-lock" aria-hidden="true"></i></div>`;
+  }
+
+  function inside(s) {
+    const bars = ['L1','L2','L3'].map((phase, i) => `<span class="k32-busbar bus-${i}"><b>${phase}</b><i></i><i></i><i></i></span>`).join('');
+    return `<div class="k32-cabinet-inside"><span class="k32-internal-view-label">出线柜后部 · 检修面</span><div class="k32-busbar-zone">${bars}</div><button type="button" class="k32-internal-equipment" data-action="inspect:outgoing" aria-label="检查出线柜内设备与连接点"><span class="k32-inside-rail"></span><span class="k32-internal-mccb"><b>QF</b><i></i><i></i><i></i><small>馈线断路器</small></span><span class="k32-inside-wires"><i></i><i></i><i></i></span><span class="k32-inside-terminals">X1　X2　X3　N</span></button><div class="k32-inside-earth"><span>PE 保护接地排</span><i></i><i></i><i></i><i></i></div><span class="k32-inside-note">通过下方工具对柜内测点进行操作</span></div>`;
+  }
+
+  function outgoing(s) {
+    const power = electrical(s);
+    return `<section class="k32-cabinet k32-outgoing${s.selected === 'outgoing' ? ' is-selected' : ''}" data-cabinet="outgoing" aria-label="出线柜${s.maintenanceOpen ? '检修面' : '正面'}">
+      ${cabinetHead('outgoing', '出线柜', '03', 'MNS · 抽屉式', s.selected === 'outgoing')}
+      <div class="k32-outgoing-body">${s.maintenanceOpen ? inside(s) : `<div class="k32-drawer-stack">${s.feedersOn.map((on, i) => drawer(i, on, power.outgoing && on, power.outgoing)).join('')}</div>`}</div>
+      <button type="button" class="k32-inspection-door-button" data-action="door:outgoing" aria-label="${s.maintenanceOpen ? '关闭出线柜后检修门' : '打开出线柜后检修门'}"><i class="k32-quarter-lock" aria-hidden="true"></i><span>${s.maintenanceOpen ? '关闭后检修门' : '打开后检修门'}</span><span class="k32-small-door-mark" aria-hidden="true">${s.maintenanceOpen ? '▣' : '▥'}</span></button>
+      <div class="k32-cabinet-plinth"><span>03</span><span>出线单元 · 8 回路</span></div>
+    </section>`;
+  }
+
+  function render(ui = {}) {
+    const s = {incomingOn:true, capacitorOn:true, feedersOn:Array(8).fill(true), capMode:'auto', selected:'incoming', maintenanceOpen:false, tagged:false, ...ui};
+    s.isolated = {incoming:false, capacitor:false, outgoing:false, ...(ui.isolated || {})};
+    if (!Array.isArray(s.feedersOn)) s.feedersOn = Array(8).fill(false);
+    s.feedersOn = Array.from({length:8}, (_, i) => !!s.feedersOn[i]);
+    if (!['auto','manual','off'].includes(s.capMode)) s.capMode = 'off';
+    return `<div class="k32-cabinets">${incoming(s)}${capacitor(s)}${outgoing(s)}</div>`;
+  }
+
+  return {render};
+})();
+
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const escape = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  let state = K32Model.createState();
+  let selected = 'incoming';
+  let tool = 'overview';
+  let view = 'front';
+  let guided = true;
+  let tab = 'guide';
+  let playback = null;
+  let lastStage = 1;
+  let meter = {mode:'ACV',redPort:'V',blackPort:'COM'};
+  let reading = '— — —';
+  let feedback = {message:'先完成操作准备，再开始巡视。也可点击“观看完整演示”了解交互方式。',severity:''};
+  const names = {incoming:'进线柜',capacitor:'电容补偿柜',outgoing:'出线柜'};
+  const ppe = [['helmet','安全帽'],['clothes','工作服'],['gloves','绝缘手套'],['shoes','绝缘鞋']];
+  const tools = [['torch','手电筒'],['screwdriver','绝缘螺丝刀'],['rod','绝缘杆'],['meter','万用表'],['thermometer','红外测温仪']];
+  const temperatures = [34.2,35.6,82.4,33.5,34.9];
+  const points = ['进线端接点','母线连接点','3 号馈线接点','出线端接点','保护接地连接'];
+  const button = (action,label,cls='',payload) => `<button class="${cls}" data-action="${action}"${payload===undefined?'':` data-payload="${escape(typeof payload==='string'?payload:JSON.stringify(payload))}"`}>${label}</button>`;
+  const check = (done,label) => `<li class="${done?'done':''}"><i aria-hidden="true">${done?'✓':''}</i><span>${label}</span></li>`;
+  const on = (value) => value?'合闸':'分闸';
+  const prepared = () => state.prepared.ppe && state.prepared.tools && state.prepared.record;
+  function form(key,items,done,label) {
+    return `<fieldset class="prep-fieldset"><legend>${label}${done?' · 已确认':''}</legend><div class="prep-options">${items.map(([id,text])=>`<label><input type="checkbox" name="${key}" value="${id}" ${done?'checked':''}>${text}</label>`).join('')}</div>${button('confirm:'+key,done?'重新核对':'确认已检查并'+(key==='ppe'?'正确穿戴':'备齐'),done?'':'primary')}</fieldset>`;
+  }
+  function guide(p) {
+    const ins=state.inspections;
+    let html=`<div class="guide-step-label">K32-01 / 第 ${p.stage} 阶段</div><h2>${escape(p.title)}</h2>`;
+    if(guided) html+=`<div class="phase-hint">${escape(p.next)}</div>`;
+    if(p.stage===1) {
+      html+=form('ppe',ppe,state.prepared.ppe,'劳动防护用品')+form('tools',tools,state.prepared.tools,'工器具与仪表');
+      html+=button('prepare:record',state.prepared.record?'记录单已准备':'准备巡视记录单','full')+`<p class="guide-small" style="margin-top:10px">网页中的确认表示模拟检查，不评价实物的外观、有效期或佩戴动作。</p>`;
+    } else if(p.stage===2) {
+      html+='<p>点击柜上的仪表或下列检查项目。测温需逐一完成五个位置。</p><div class="inspection-list">';
+      const entries=[['meters','仪表读数与分析'],['signals','指示与储能状态'],['position','开关位置信号'],['earth','保护接地'],['temperature','红外测温 · 5 点'],['internal','柜内可视检查'],['body','柜体与密封条']];
+      html+=entries.map(([id,label])=>button('show-inspection:'+id,(id==='temperature'?ins.temperature.length===5:ins[id])?'✓ '+label:label)).join('')+'</div>';
+      html+=`<p class="guide-small">初始异常点：3 号馈线接点温度偏高。可视巡视只观察，不伸入带电柜内。</p>`;
+    } else if(p.stage===3) {
+      html+=`<ul class="check-list">${check(!state.capacitorOn,'电容柜开关已分闸')}${check(state.feedersOn.every(v=>!v),'八路出线均已分闸')}${check(!state.incomingOn,'进线柜总开关已分闸')}${check(Object.values(state.isolated).every(Boolean),'三柜隔离刀闸均已拉开')}</ul><p>直接操作柜上按钮或抽屉手柄。选择下方柜体操作区，拉开对应隔离刀闸。</p><div class="panel-actions">${button('select:capacitor','选电容柜')}${button('select:outgoing','选出线柜')}${button('select:incoming','选进线柜')}</div>`;
+    } else if(p.stage===4) {
+      html+=`<ul class="check-list">${check(state.tagged,'挂牌：禁止合闸，有人工作')}${check(state.testerProved,'确认验电仪表有效')}${check(state.verified.length===4,'A / B / C / N 四点验电')}${check(state.hotFixed,'处理模拟发热点')}${check(state.dusted,'干燥毛刷清洁除尘')}${check(state.protectionTested,'保护装置仿真测试')}</ul><div class="panel-actions">${button('safety:tag','悬挂标志牌')}${button('show-tool:meter','打开万用表')}${button('show-tool:maintenance','进入维护操作')}</div>`;
+      html+='<p class="guide-small" style="margin-top:12px">维护对象为已隔离的出线柜区域。进线电源侧仍带电。</p>';
+    } else if(p.stage===5) {
+      html+=`<ul class="check-list">${check(!state.maintenanceOpen,'关闭维护门')}${check(state.toolsReturned,'工器具归位与场地清理')}${check(!state.tagged,'解除标志牌')}${check(Object.values(state.isolated).every(v=>!v),'恢复隔离刀闸')}${check(state.incomingOn,'恢复进线柜')}${check(state.feedersOn.every(Boolean),'恢复出线回路')}${check(state.capacitorOn,'恢复电容补偿')}</ul><div class="panel-actions">${state.maintenanceOpen?button('door:outgoing','关闭维护门'):'<span class="status-chip">维护门已关闭</span>'}${button('finish:tools','清理并归位工器具')}${button('safety:untag','解除标志牌')}</div><p class="guide-small" style="margin-top:12px">先恢复各隔离刀闸，再操作进线、出线和补偿。此整体恢复顺序为演示设置。</p>`;
+    } else {
+      if(p.completed) html+='<div class="complete-message"><strong>本次演示流程已完成</strong>可在操作记录中查看每个动作和被阻止的操作。</div>';
+      else html+=`<p>设备已恢复运行，核对最终状态并完成记录。</p><div class="panel-actions">${button('finish:tools','清理并归位工器具')}${button('finish:complete','完成本次操作','primary full')}</div>`;
+      html+='<p class="guide-small">完成项不等于考试成绩，未核实的北京逐项分值不作推算。</p>';
+    }
+    html+=`<div class="completion-summary"><span>公开流程完成项</span><span>${p.done} / ${p.total}</span></div><div class="completion-track" role="progressbar" aria-label="操作项目完成情况" aria-valuenow="${p.done}" aria-valuemin="0" aria-valuemax="${p.total}"><span style="width:${100*p.done/p.total}%"></span></div><details style="margin-top:13px;font-size:13px"><summary>查看操作清单</summary><ul class="check-list">${p.checks.map(c=>check(c.done,escape(c.label))).join('')}</ul></details>`;
+    return html;
+  }
+  function inspectionView() {
+    const ins=state.inspections;
+    return `<p>以下记录来自本次虚拟柜体状态，读数为演示数据。</p><div class="inspection-list">${button('inspect:meters','记录仪表读数与分析')}${button('inspect:signals','记录指示与储能状态')}${button('inspect:position','核对动作信号和位置')}${button('inspect:earth','检查保护接地连接')}${button('inspect:internal','柜内可视检查')}${button('inspect:body','检查柜体、柜门与密封条')}</div><div class="ground-check">${ins.earth?'保护接地已检查：黄绿标识清楚，连接牢固。':'保护接地连接与黄绿标识待检查。'}</div><p class="guide-small">可视检查：断路器外观及灭弧罩完整；绝缘隔板有积尘，须停电隔离后清理。</p>`;
+  }
+  function tempView() {
+    return `<p>选择红外测温位置，读数自动记入本次巡视记录。</p><div class="temperature-grid">${temperatures.map((value,i)=>{
+      const measured=state.inspections.temperature.includes('T'+(i+1));
+      const val=(i===2&&state.hotFixed)?36.8:value;
+      return button('temperature:T'+(i+1),`<span>T${i+1} · ${points[i]}</span><b>${measured?val.toFixed(1)+' ℃':'待测温'}</b>`,`${measured?'measured':''} ${measured&&val>60?'hot':''}`);
+    }).join('')}</div><p class="guide-small" style="margin-top:12px">T3 的高温是预设异常，不是通用温升判断阈值。</p>`;
+  }
+  function meterView() {
+    return `<div class="measure-grid"><div class="meter-device"><div class="meter-caption">数字万用表 · 虚拟仪表</div><div class="meter-screen" aria-live="polite">${escape(reading)}</div><label>挡位<select id="meter-mode" aria-label="万用表挡位"><option value="ACV" ${meter.mode==='ACV'?'selected':''}>交流电压 AC V</option><option value="OHM" ${meter.mode==='OHM'?'selected':''}>电阻 Ω</option><option value="DCA" ${meter.mode==='DCA'?'selected':''}>直流电流 A</option></select></label><label>红表笔<select id="meter-red" aria-label="红表笔插孔"><option value="V" ${meter.redPort==='V'?'selected':''}>V / Ω</option><option value="A" ${meter.redPort==='A'?'selected':''}>A</option></select></label><label>黑表笔<select id="meter-black" aria-label="黑表笔插孔"><option value="COM" ${meter.blackPort==='COM'?'selected':''}>COM</option><option value="V" ${meter.blackPort==='V'?'selected':''}>V / Ω</option></select></label></div><div><h4 style="margin:0 0 9px">已隔离的出线侧测点</h4><div class="measurement-actions">${['A','B','C','N'].map(phase=>button('measure:'+phase,phase+'—PE'+(state.verified.includes(phase)?' ✓':''))).join('')}</div><p>先在已知有电点确认仪表有效，再完成四个出线侧测点的模拟验电。</p>${button('prove-meter','在已知有电点验证仪表')}<p class="guide-small" style="margin-top:10px">此为交互演示，不模拟验电器完整自检、表笔持握或现场多电源识别。</p></div></div>`;
+  }
+  function maintenanceView() {
+    if(state.completed)return '<p>设备已恢复运行，本次维护已结束。可切换“巡视与记录”查看状态，或重新开始练习。</p>';
+    const safe=!state.incomingOn&&!state.capacitorOn&&state.feedersOn.every(v=>!v)&&Object.values(state.isolated).every(Boolean)&&state.tagged&&state.verified.length===4;
+    return `<p>在已隔离、挂牌并验电确认的出线柜区域进行模拟维护。${safe?'维护前置条件已具备。':'请先完成停电隔离和安全确认。'}</p><div class="panel-actions">${button('door:outgoing',state.maintenanceOpen?'关闭维护门':'打开出线柜维护门')}</div>${state.maintenanceOpen?`<div class="inspection-list">${button('maintain:hotspot',state.hotFixed?'✓ 发热点已处理':'用绝缘螺丝刀处理 T3 发热点')}${button('maintain:clean',state.dusted?'✓ 除尘已完成':'用干燥毛刷清洁绝缘隔板')}${button('maintain:protection',state.protectionTested?'✓ 保护仿真测试通过':'执行隔离的保护功能仿真测试')}</div><p class="guide-small">测试按钮只改变软件保护状态，不模拟用导线制造真实短路。</p>`:''}`;
+  }
+  function operationPanel() {
+    const id=selected;
+    const isolated=state.isolated[id];
+    const tabs=[['overview','巡视与记录'],['temperature','红外测温'],['meter','万用表验电'],['maintenance','停电维护']];
+    return `<div class="op-section"><div class="operation-title"><h3>${names[id]} · 操作与观察</h3><span>${isolated?'隔离刀闸已拉开':'隔离刀闸已合上'}</span></div><div class="op-tabs">${Object.entries(names).map(([key,label])=>`<button data-action="select:${key}" aria-pressed="${id===key}">${label}</button>`).join('')}</div><div class="panel-actions">${button(isolated?'restore-isolator:'+id:'isolate:'+id,isolated?'合上本柜隔离刀闸':'拉开本柜隔离刀闸')}${button('safety:tag',state.tagged?'标志牌已悬挂':'悬挂禁止合闸牌')}${button('safety:untag','解除标志牌')}</div><div class="op-tabs" aria-label="操作工具">${tabs.map(([key,label])=>`<button data-action="show-tool:${key}" aria-pressed="${tool===key}">${label}</button>`).join('')}</div>${tool==='temperature'?tempView():tool==='meter'?meterView():tool==='maintenance'?maintenanceView():inspectionView()}</div>`;
+  }
+  function diagram() {
+    const bus=state.incomingOn&&!state.isolated.incoming;
+    const liveClass=bus?'live':'dead';
+    const branches=[{x:185,id:'capacitor',label:'电容补偿',closed:bus&&state.capacitorOn&&!state.isolated.capacitor},{x:430,id:'outgoing',label:'出线回路 1～8',closed:bus&&state.feedersOn.some(Boolean)&&!state.isolated.outgoing}];
+    return `<svg class="single-line-svg" viewBox="0 0 650 480" role="img" aria-label="一次图：进线电源侧始终带电，母线及分支随开关状态变化"><text x="45" y="38" class="source-text">进线电源侧 · 始终带电</text><g fill="none" stroke-width="4"><path class="live" d="M80 60V112"/><path class="${state.isolated.incoming?'dead':'live'}" d="M80 112L${state.isolated.incoming?'104 92':'80 154'}"/><path class="${state.incomingOn?'live':'dead'}" d="M80 154V184L${state.incomingOn?'80 223':'104 205'}"/><path class="${liveClass}" d="M80 223V260H560"/>${branches.map(b=>`<path class="${liveClass}" d="M${b.x} 260V300"/><path class="${b.closed?'live':'dead'}" d="M${b.x} 300L${b.closed?b.x+' 347':(b.x+25)+' 324'}"/><path class="${b.closed?'live':'dead'}" d="M${b.x} 347V413"/>`).join('')}</g><text x="125" y="135">QS1 隔离：${state.isolated.incoming?'拉开':'合上'}</text><text x="125" y="205">QF1 总开关：${on(state.incomingOn)}</text><text x="330" y="248">母线：${bus?'带电':'失电'}</text>${branches.map(b=>`<text x="${b.x-55}" y="450">${b.label}</text>`).join('')}<text x="35" y="470" style="font-size:13px">拓扑示意；柜内分断点在所选柜体操作区操作。</text></svg>`;
+  }
+  function render() {
+    const p=K32Model.getProgress(state);
+    if(p.stage!==lastStage){
+      if(p.stage===3){selected='capacitor';tool='overview'}
+      if(p.stage===4){selected='outgoing';tool='meter'}
+      if(p.stage===5){selected='outgoing';tool='maintenance'}
+      lastStage=p.stage;
+    }
+    $('stage-label').innerHTML=`<span class="stage-number">${p.stage}</span>${escape(p.title)}`;
+    $('cabinets').innerHTML=K32CabinetArt.render({...state,selected});
+    $('cabinet-picker').innerHTML=Object.entries(names).map(([id,label])=>`<button data-action="select:${id}" aria-pressed="${id===selected}">${label}</button>`).join('');
+    $('cabinets').hidden=view!=='front';
+    $('single-line').innerHTML=diagram();
+    $('single-line').hidden=view!=='diagram';
+    $('view-front').setAttribute('aria-pressed',String(view==='front'));
+    $('view-diagram').setAttribute('aria-pressed',String(view==='diagram'));
+    $('bus-state').textContent=state.incomingOn&&!state.isolated.incoming?'母线带电':'母线失电 · 源侧仍带电';
+    $('guide-panel').innerHTML=guide(p);
+    $('operation-panel').innerHTML=operationPanel();
+    $('log-panel').innerHTML=`<h3 style="font-size:16px;margin:0 0 12px">本次操作 · ${state.logs.length} 条</h3><ol class="operation-log">${state.logs.slice().reverse().map((entry,i)=>`<li class="${entry.ok?'':'blocked'}"><span>${state.logs.length-i} · ${entry.ok?'已执行':'已阻止'}</span>${escape(entry.message)}</li>`).join('')}</ol>${state.logs.length?'':'<p class="guide-small">操作后会在这里记录。</p>'}`;
+    $('feedback').textContent=feedback.message;
+    $('feedback').className='feedback '+(feedback.severity||'');
+    $('guided-mode').setAttribute('aria-pressed',String(guided));
+    $('test-mode').setAttribute('aria-pressed',String(!guided));
+    $('tab-guide').setAttribute('aria-selected',String(tab==='guide'));
+    $('tab-log').setAttribute('aria-selected',String(tab==='log'));
+    $('guide-panel').hidden=tab!=='guide';$('log-panel').hidden=tab!=='log';
+    $('play-demo').textContent=playback?'暂停演示':'观看完整演示';
+  }
+  function act(action,payload) {
+    const result=K32Model.act(state,action,payload);
+    state=result.state;
+    feedback={message:result.message,severity:result.ok?'success':'error'};
+    render();
+    return result.ok;
+  }
+  function meterConfig() {
+    if($('meter-mode'))meter={mode:$('meter-mode').value,redPort:$('meter-red').value,blackPort:$('meter-black').value};
+    return meter;
+  }
+  function stopPlayback() {if(playback)clearInterval(playback);playback=null;$('play-demo').textContent='观看完整演示'}
+  const demonstration = [
+    ['prepare:ppe',ppe.map(x=>x[0])],['prepare:tools',tools.map(x=>x[0])],['prepare:record'],
+    ...['meters','signals','position','earth','internal','body'].map(x=>['inspect:'+x]),
+    ...['T1','T2','T3','T4','T5'].map(x=>['inspect:temperature',x]),
+    ['mode:capacitor','off'],['switch:capacitor:off'],['isolate:capacitor'],
+    ...Array.from({length:8},(_,i)=>['switch:feeder:'+i+':off']),['isolate:outgoing'],['switch:incoming:off'],['isolate:incoming'],
+    ['safety:tag'],['safety:tester'],...['A','B','C','N'].map(phase=>['measure:dead',{phase,mode:'ACV',redPort:'V',blackPort:'COM'}]),
+    ['door:outgoing'],['maintain:hotspot'],['maintain:clean'],['maintain:protection'],['door:outgoing'],['finish:tools'],['safety:untag'],
+    ['restore-isolator:incoming'],['restore-isolator:outgoing'],['restore-isolator:capacitor'],['switch:incoming:on'],
+    ...Array.from({length:8},(_,i)=>['switch:feeder:'+i+':on']),['switch:capacitor:on'],['mode:capacitor','auto'],['finish:complete']
+  ];
+  function play() {
+    if(playback){stopPlayback();render();return}
+    state=K32Model.createState();selected='incoming';tool='overview';lastStage=1;view='front';tab='guide';guided=true;reading='— — —';
+    let cursor=0;
+    feedback={message:'完整演示正在逐步执行；可随时暂停后自己操作。',severity:''};
+    playback=setInterval(()=>{
+      const [action,payload]=demonstration[cursor++];
+      if(action.includes('feeder'))selected='outgoing';else if(action.includes('capacitor'))selected='capacitor';else if(action.includes('incoming'))selected='incoming';
+      if(action==='inspect:temperature')tool='temperature';
+      if(action==='measure:dead'){tool='meter';reading='0.0 V'}
+      if(action.startsWith('maintain:'))tool='maintenance';
+      if(!act(action,payload)||cursor===demonstration.length){stopPlayback();render()}
+    },900);
+    render();
+  }
+  $('k32-app').addEventListener('click',event=>{
+    const target=event.target.closest('button[data-action]');
+    if(!target)return;
+    if(playback)stopPlayback();
+    const action=target.dataset.action;
+    if(action.startsWith('confirm:')){
+      const key=action.split(':')[1];
+      act('prepare:'+key,[...document.querySelectorAll(`input[name="${key}"]:checked`)].map(e=>e.value));return;
+    }
+    if(action.startsWith('select:')){selected=action.split(':')[1];render();return}
+    if(action.startsWith('inspect:')&&names[action.split(':')[1]]){
+      selected=action.split(':')[1];tool='overview';
+      if(selected==='incoming')act('inspect:meters');else if(selected==='capacitor')act('inspect:signals');else act('inspect:position');return;
+    }
+    if(action.startsWith('show-tool:')){tool=action.split(':')[1];render();return}
+    if(action.startsWith('show-inspection:')){
+      const id=action.split(':')[1];tool=id==='temperature'?'temperature':'overview';
+      if(id==='temperature')render();else act('inspect:'+id);return;
+    }
+    if(action.startsWith('temperature:')){act('inspect:temperature',action.split(':')[1]);return}
+    if(action==='prove-meter'){
+      const config=meterConfig();
+      if(config.mode!=='ACV'||config.redPort!=='V'||config.blackPort!=='COM'){
+        feedback={message:'仪表验证未执行：请选择交流电压挡，红笔 V/Ω、黑笔 COM。',severity:'error'};render();return;
+      }
+      if(act('safety:tester')){reading='220.0 V';render()}return;
+    }
+    if(action.startsWith('measure:')){
+      const config=meterConfig(),phase=action.split(':')[1];
+      if(act('measure:dead',{...config,phase})){reading='0.0 V';render()}else{reading='— — —';render()}return;
+    }
+    if(action==='door:outgoing'){selected='outgoing';tool='maintenance'}
+    const payload=target.dataset.payload;
+    act(action,payload);
+  });
+  $('k32-app').addEventListener('change',event=>{if(event.target.id.startsWith('meter-'))meterConfig()});
+  $('guided-mode').onclick=()=>{guided=true;render()};$('test-mode').onclick=()=>{guided=false;render()};
+  $('view-front').onclick=()=>{view='front';render()};$('view-diagram').onclick=()=>{view='diagram';render()};
+  $('tab-guide').onclick=()=>{tab='guide';render()};$('tab-log').onclick=()=>{tab='log';render()};
+  const openSources=()=>{$('sources-dialog').showModal()};
+  $('open-sources').onclick=openSources;$('sources-bottom').onclick=openSources;$('close-sources').onclick=()=>{$('sources-dialog').close()};
+  $('reset-demo').onclick=()=>{stopPlayback();state=K32Model.createState();selected='incoming';tool='overview';reading='— — —';lastStage=1;feedback={message:'演示已重新开始。请先完成操作准备。',severity:''};render()};
+  $('play-demo').onclick=play;
+  window.addEventListener('pagehide',stopPlayback);
+  render();
+})();
+</script>
+</body>
+</html>
