@@ -141,6 +141,161 @@
 @media(min-width:851px) and (max-width:1180px){.work-area{grid-template-columns:minmax(0,1fr) 310px}.k32-cabinets .k32-metal-compartment{min-height:335px}}
 @media(max-width:1180px){.compact-cabinet-picker{display:flex}.k32-cabinets{grid-template-columns:minmax(0,1fr);max-width:380px;margin-inline:auto}.k32-cabinets .k32-cabinet:not(.is-selected){display:none}.k32-cabinets .k32-cabinet-nameplate small{display:block}.k32-cabinets .k32-incoming-top{gap:22px}.k32-cabinets .k32-metal-compartment{min-height:320px}.k32-cabinets .k32-lower-door{min-height:175px}.k32-cabinets .k32-outgoing-body{min-height:540px}.k32-cabinets .k32-drawer{grid-template-columns:45px 49px minmax(0,1fr) 9px;gap:10px;padding-inline:12px}.k32-cabinets .k32-drawer-mini-lights .k32-pilot>span{display:inline}}
 @media(max-width:850px){.task-sidebar{grid-row:1}.task-sidebar #guide-panel{padding:14px}.prep-options{grid-template-columns:repeat(2,minmax(0,1fr))}.prep-fieldset{margin-bottom:10px}.prep-fieldset button{width:auto}.task-sidebar .check-list{gap:7px}.compact-cabinet-picker{margin-top:5px}}
+
+/* The equipment and controls share a fixed-height workspace. Only the right
+   panel scrolls, so using a tool never moves the equipment off screen. */
+html, body { height: 100%; overflow: hidden; }
+#k32-app { height: 100vh; height: 100dvh; display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; overflow: hidden; }
+#k32-app .app-top { padding: 7px 18px; gap: 18px; }
+#k32-app .lab-brand b { width: 32px; height: 34px; font-size: 25px; }
+#k32-app .app-top h1 { font-size: 19px; }
+#k32-app .session-bar { padding: 5px 18px; gap: 10px; }
+#k32-app .session-bar button { min-height: 32px; }
+#k32-app .work-area { width: 100%; max-width: none; margin: 0; padding: 12px 16px; display: grid; grid-template-columns: minmax(0, 1fr) clamp(350px, 33vw, 460px); grid-template-rows: minmax(0, 1fr); align-items: stretch; gap: 16px; min-height: 0; overflow: hidden; }
+#k32-app .cabinet-workspace { display: flex; flex-direction: column; min-height: 0; min-width: 0; width: auto; max-width: none; margin: 0; overflow: hidden; }
+#k32-app .workspace-heading { flex: none; margin: 0 0 6px; gap: 8px; align-items: center; }
+#k32-app .workspace-heading h2 { font-size: 16px; }
+#k32-app .eyebrow { display: none; }
+#k32-app .view-picker button { padding: 5px 9px; font-size: 13px; }
+#k32-app .compact-cabinet-picker { display: flex; flex: none; margin: 0 0 8px; gap: 6px; }
+#k32-app .compact-cabinet-picker button { min-width: 0; padding: 5px 7px; min-height: 32px; font-size: 13px; }
+.cabinet-viewport { position: relative; flex: 1; min-height: 0; min-width: 0; overflow: hidden; background: #e2e9ec; border: 1px solid #c1cfd6; border-radius: 6px 6px 0 0; touch-action: none; cursor: grab; }
+.cabinet-viewport.is-panning { cursor: grabbing; }
+.cabinet-stage { position: absolute; top: 0; left: 0; transform-origin: 0 0; width: 1020px; will-change: transform; }
+#cabinet-stage .k32-cabinets { display: grid; grid-template-columns: 1fr 1fr 1.16fr; width: 100%; max-width: none; margin: 0; }
+#cabinet-stage .k32-cabinet { display: flex; }
+#cabinet-viewport[data-layout="single"] .k32-cabinets { grid-template-columns: minmax(0, 1fr); }
+#cabinet-viewport[data-layout="single"] .k32-cabinet:not(.is-selected) { display: none; }
+/* Preserve the actual instruments and handles; reduce unused door space and
+   repeated drawer headings before fitting the full equipment into the view. */
+#cabinet-stage .k32-cabinet-nameplate { min-height: 34px; }
+#cabinet-stage .k32-service-strip { height: 27px; }
+#cabinet-stage .k32-metal-compartment { min-height: 0; padding-top: 12px; padding-bottom: 15px; }
+#cabinet-stage .k32-lower-door { min-height: 78px; padding-top: 10px; padding-bottom: 10px; }
+#cabinet-stage .k32-lower-vents { bottom: 20px; }
+#cabinet-stage .k32-electrical-warning { top: 26%; width: 29px; height: 28px; }
+#cabinet-stage .k32-lower-vents .k32-vent { height: 20px; }
+#cabinet-stage .k32-outgoing-body { min-height: 0; }
+#cabinet-stage .k32-drawer { min-height: 48px; padding-top: 4px; padding-bottom: 4px; }
+#cabinet-stage .k32-drawer-module-heading { display: none; }
+#cabinet-stage .k32-drawer-mini-lights .k32-pilot > span { display: inline; }
+#cabinet-stage .k32-cabinet-nameplate small { display: block; }
+#cabinet-stage .k32-inspection-door-button { min-height: 32px; padding-top: 4px; padding-bottom: 4px; }
+#cabinet-stage .k32-cabinet-plinth { min-height: 24px; }
+#cabinet-stage .single-line-svg { max-height: none; }
+.cabinet-zoom { position: absolute; bottom: 9px; right: 9px; z-index: 5; display: flex; gap: 4px; align-items: center; padding: 5px; background: #fffffff0; border: 1px solid #c1cfd6; border-radius: 7px; cursor: default; }
+.cabinet-zoom button { padding: 4px 8px; min-height: 30px; font-size: 13px; }
+.cabinet-zoom span { min-width: 36px; text-align: center; font: 12px ui-monospace, monospace; }
+#k32-app .floor-mark { flex: none; padding: 7px 12px; font-size: 13px; border-top-width: 5px; }
+#k32-app .equipment-note { display: none; }
+#k32-app .task-sidebar { display: flex; flex-direction: column; min-height: 0; min-width: 0; height: 100%; position: static; grid-row: auto; max-width: none; overflow: hidden; }
+.task-context { flex: none; padding: 11px 14px 9px; border-bottom: 1px solid var(--line); background: #f8fafb; }
+.task-context strong { font-size: 15px; display: block; }
+.task-context p { margin: 4px 0 0; font-size: 13px; color: var(--muted); line-height: 1.45; }
+.task-context .status-chip { float: right; margin-left: 6px; }
+#k32-app .sidebar-tabs { flex: none; padding: 7px; gap: 4px; }
+#k32-app .sidebar-tabs button { font-size: 13px; padding: 6px 7px; min-height: 34px; white-space: normal; }
+.sidebar-scroll { flex: 1; min-height: 0; min-width: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
+#k32-app #tools-panel, #k32-app #guide-panel, #k32-app #log-panel { min-width: 0; padding: 13px; }
+#k32-app #guide-panel > .guide-step-label, #k32-app #guide-panel > h2, #k32-app #guide-panel > .phase-hint { display: none; }
+#k32-app .op-section { margin: 0; padding: 0; border: 0; border-radius: 0; }
+#k32-app .operation-title { flex-wrap: wrap; gap: 4px; }
+#k32-app .operation-title h3 { font-size: 15px; }
+#k32-app .operation-title span { font-size: 12px; }
+#k32-app .op-tabs { gap: 4px; margin: 10px 0; }
+#k32-app .op-tabs button, #k32-app .panel-actions button { padding: 6px 8px; min-height: 34px; font-size: 13px; }
+#k32-app .inspection-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+#k32-app .inspection-list button { font-size: 13px; padding: 7px 8px; min-width: 0; }
+#k32-app .temperature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#k32-app .measure-grid { grid-template-columns: minmax(0, 1fr); gap: 13px; }
+#k32-app .meter-device { width: 100%; max-width: 260px; margin-inline: auto; }
+#k32-app .meter-device select { min-width: 0; max-width: 160px; }
+#k32-app .operation-log { max-height: none; overflow: visible; }
+#k32-app .feedback { flex: none; margin: 0; padding: 10px 13px; border-radius: 0; border-width: 1px 0 0; font-size: 13px; max-height: 110px; overflow: auto; }
+#k32-app .sidebar-foot { flex: none; font-size: 11px; padding: 7px 13px; }
+#k32-app .page-foot { width: 100%; max-width: none; margin: 0; padding: 0 16px 7px; font-size: 11px; min-height: 0; }
+#k32-app .page-foot .text-link { font-size: 11px; }
+@media (max-width: 1100px) {
+  #k32-app .work-area { grid-template-columns: minmax(0, 1fr) 350px; padding: 10px; gap: 10px; }
+  #k32-app .app-top { padding: 8px 12px; gap: 10px; }
+  #k32-app .app-top .lab-brand > span { display: none; }
+  #k32-app .page-title h1 { font-size: 17px; }
+  #k32-app .page-title > span { font-size: 11px; }
+  #k32-app .app-top nav > * { font-size: 12px; padding: 6px 8px; }
+  #k32-app .session-bar { padding: 6px 12px; }
+}
+@media (max-width: 850px) {
+  #k32-app .work-area { grid-template-columns: minmax(0, 1fr) minmax(280px, 46%); grid-template-rows: minmax(0, 1fr); padding: 8px; gap: 8px; }
+  #k32-app .task-sidebar { grid-row: auto; }
+  #k32-app .app-top .lab-brand { display: none; }
+  #k32-app .page-title { min-width: 0; }
+  #k32-app .page-title > span, #k32-app .simulation-label, #k32-app .eyebrow { display: none; }
+  #k32-app .session-bar { gap: 6px; }
+  #k32-app .session-bar > div:first-child { width: auto; font-size: 13px; }
+  #k32-app .mode-buttons { margin-left: auto; }
+  #k32-app .session-bar button { font-size: 12px; padding: 5px 7px; }
+  #k32-app .workspace-heading { flex-wrap: wrap; }
+  #k32-app .workspace-heading h2 { font-size: 14px; }
+  #k32-app .compact-cabinet-picker button { font-size: 12px; padding: 5px 3px; }
+  #k32-app .floor-mark { flex-wrap: wrap; gap: 2px 6px; font-size: 11px; padding: 5px 7px; }
+  #k32-app .equipment-note { font-size: 11px; }
+  #k32-app .prep-fieldset button { width: 100%; }
+  #k32-app .task-context { padding: 8px 10px; }
+  #k32-app .task-context p { font-size: 12px; }
+  #k32-app .page-foot > span { display: none; }
+  #k32-app .page-foot { display: flex; justify-content: flex-end; padding: 0 8px 5px; }
+}
+@media (max-width: 600px) {
+  #k32-app .work-area { grid-template-columns: minmax(0, 42%) minmax(0, 58%); padding: 5px; gap: 5px; }
+  #k32-app .app-top { gap: 6px; padding: 6px 8px; }
+  #k32-app .page-title { width: 100%; }
+  #k32-app .page-title h1 { font-size: 15px; }
+  #k32-app .app-top nav { margin: 0; width: 100%; }
+  #k32-app .app-top nav > * { padding: 4px 5px; min-height: 29px; font-size: 11px; }
+  #k32-app .session-bar { padding: 5px 7px; }
+  #k32-app .session-bar > div:first-child { width: 100%; }
+  #k32-app .mode-buttons { margin-left: 0; }
+  #k32-app .session-bar button { padding: 4px 5px; min-height: 28px; font-size: 11px; }
+  #k32-app .workspace-heading { margin-bottom: 6px; }
+  #k32-app .workspace-heading h2 { font-size: 13px; }
+  #k32-app .view-picker { flex-wrap: wrap; gap: 3px; }
+  #k32-app .view-picker button { font-size: 11px; padding: 4px; min-height: 28px; }
+  #k32-app .compact-cabinet-picker { gap: 3px; margin-bottom: 5px; flex-wrap: wrap; }
+  #k32-app .compact-cabinet-picker button { font-size: 11px; padding: 4px 3px; min-height: 28px; flex-basis: 40%; }
+  .cabinet-zoom { bottom: 4px; right: 4px; left: 4px; padding: 3px; gap: 2px; flex-wrap: wrap; justify-content: center; }
+  .cabinet-zoom button { font-size: 11px; padding: 3px 5px; min-height: 27px; }
+  .cabinet-zoom span { font-size: 11px; min-width: 32px; }
+  #k32-app #cabinet-fit { flex-basis: 100%; }
+  #k32-app .equipment-note { display: none; }
+  #k32-app .sidebar-tabs { padding: 4px; gap: 2px; }
+  #k32-app .sidebar-tabs button { font-size: 11px; padding: 4px 2px; min-height: 32px; }
+  #k32-app .task-context { padding: 7px; }
+  #k32-app .task-context strong { font-size: 13px; }
+  #k32-app .task-context p { font-size: 11px; }
+  #k32-app #tools-panel, #k32-app #guide-panel, #k32-app #log-panel { padding: 9px 7px; }
+  #k32-app .inspection-list, #k32-app .prep-options { grid-template-columns: minmax(0, 1fr); }
+  #k32-app .prep-options label, #k32-app .prep-fieldset legend { font-size: 12px; }
+  #k32-app .op-tabs button, #k32-app .panel-actions button, #k32-app .prep-fieldset button { font-size: 12px; padding: 5px 6px; min-height: 30px; }
+  #k32-app #guide-panel p, #k32-app .op-section p { font-size: 12px; }
+  #k32-app #guide-panel h2 { font-size: 15px; }
+  #k32-app .phase-hint { padding: 6px 7px; margin: 9px 0; font-size: 12px; }
+  #k32-app .check-list li { font-size: 12px; }
+  #k32-app .temperature-grid { grid-template-columns: minmax(0, 1fr); }
+  #k32-app .meter-device { padding: 10px; }
+  #k32-app .meter-device label { flex-wrap: wrap; font-size: 12px; }
+  #k32-app .meter-device select { max-width: 100%; font-size: 12px; }
+  #k32-app .feedback { padding: 8px; font-size: 12px; max-height: 125px; }
+  #k32-app .sidebar-foot { font-size: 10px; padding: 5px 7px; }
+}
+@media (max-height: 650px) and (min-width: 601px) {
+  #k32-app .app-top { padding-block: 5px; }
+  #k32-app .page-title > span, #k32-app .eyebrow { display: none; }
+  #k32-app .session-bar { padding-block: 4px; }
+  #k32-app .task-context p { max-height: 38px; overflow: auto; }
+  #k32-app .feedback { max-height: 68px; }
+  #k32-app .sidebar-foot, #k32-app .equipment-note, #k32-app .page-foot { display: none; }
+}
+@media (max-height: 800px) { #k32-app .page-title > span { display: none; } }
 </style>
 </head>
 <body>
@@ -153,19 +308,24 @@
   <div class="session-bar"><div id="stage-label"></div><span class="simulation-label">虚拟状态与读数</span><div class="mode-buttons" aria-label="练习方式"><button id="guided-mode" aria-pressed="true">引导练习</button><button id="test-mode" aria-pressed="false">自主操作</button></div><button id="play-demo">观看完整演示</button></div>
   <main class="work-area">
     <section class="cabinet-workspace" aria-label="配电柜操作区">
-      <header class="workspace-heading"><div><span class="eyebrow">低压开关柜考位 / K32-01</span><h2>三柜实物面板</h2></div><div class="view-picker"><button id="view-front" aria-pressed="true">柜体正面</button><button id="view-diagram" aria-pressed="false">一次接线图</button></div></header>
+      <header class="workspace-heading"><div><span class="eyebrow">低压开关柜考位 / K32-01</span><h2>配电柜操作台</h2></div><div class="view-picker"><button id="view-front" aria-pressed="true">柜体正面</button><button id="view-diagram" aria-pressed="false">一次接线图</button></div></header>
       <div id="cabinet-picker" class="compact-cabinet-picker" aria-label="选择操作柜体"></div>
-      <div id="cabinets"></div>
-      <div id="single-line" hidden></div>
+      <div class="cabinet-viewport" id="cabinet-viewport" aria-label="固定柜体视口，滚轮缩放，拖动空白处平移">
+        <div class="cabinet-stage" id="cabinet-stage"><div id="cabinets"></div><div id="single-line" hidden></div></div>
+        <div class="cabinet-zoom" aria-label="柜体缩放"><button id="cabinet-zoom-out" aria-label="缩小配电柜">−</button><span id="cabinet-zoom-label">100%</span><button id="cabinet-zoom-in" aria-label="放大配电柜">＋</button><button id="cabinet-fit">适应窗口</button></div>
+      </div>
       <div class="floor-mark"><span>绝缘垫 · 操作区域</span><span id="bus-state">母线带电</span></div>
-      <div class="equipment-note">点击仪表查看，点击柜上按钮或抽屉手柄操作；下方操作区可切换柜内隔离点。进线电源侧始终按带电处理。</div>
-      <section id="operation-panel" aria-label="所选配电柜操作"></section>
-      <div class="feedback" id="feedback" role="status" aria-live="polite">先完成操作准备，再开始巡视。也可点击“观看完整演示”了解交互方式。</div>
+      <div class="equipment-note">柜上控件可直接操作 · 滚轮缩放，空白处拖动平移 · 进线源侧始终带电</div>
     </section>
     <aside class="task-sidebar" aria-label="任务与操作记录">
-      <div class="sidebar-tabs" role="tablist" aria-label="练习信息"><button role="tab" id="tab-guide" aria-selected="true" aria-controls="guide-panel">操作指引</button><button role="tab" id="tab-log" aria-selected="false" aria-controls="log-panel">操作记录</button></div>
-      <section id="guide-panel" role="tabpanel" aria-labelledby="tab-guide"></section>
-      <section id="log-panel" role="tabpanel" aria-labelledby="tab-log" hidden></section>
+      <div id="task-context" class="task-context" aria-live="polite"></div>
+      <div class="sidebar-tabs" role="tablist" aria-label="练习信息"><button role="tab" id="tab-tools" aria-selected="false" aria-controls="tools-panel">工具与操作</button><button role="tab" id="tab-guide" aria-selected="true" aria-controls="guide-panel">操作步骤</button><button role="tab" id="tab-log" aria-selected="false" aria-controls="log-panel">操作记录</button></div>
+      <div class="sidebar-scroll" id="sidebar-scroll" tabindex="0" aria-label="右侧独立滚动操作区">
+        <section id="tools-panel" role="tabpanel" aria-labelledby="tab-tools" hidden><section id="operation-panel" aria-label="所选配电柜操作"></section></section>
+        <section id="guide-panel" role="tabpanel" aria-labelledby="tab-guide"></section>
+        <section id="log-panel" role="tabpanel" aria-labelledby="tab-log" hidden></section>
+      </div>
+      <div class="feedback" id="feedback" role="status" aria-live="polite">先完成操作准备，再开始巡视。也可点击“观看完整演示”了解交互方式。</div>
       <footer class="sidebar-foot">显示公开考评流程的完成情况；不换算北京考试分数。</footer>
     </aside>
   </main>
@@ -563,7 +723,7 @@ const K32CabinetArt = (() => {
 
   function inside(s) {
     const bars = ['L1','L2','L3'].map((phase, i) => `<span class="k32-busbar bus-${i}"><b>${phase}</b><i></i><i></i><i></i></span>`).join('');
-    return `<div class="k32-cabinet-inside"><span class="k32-internal-view-label">出线柜后部 · 检修面</span><div class="k32-busbar-zone">${bars}</div><button type="button" class="k32-internal-equipment" data-action="inspect:outgoing" aria-label="检查出线柜内设备与连接点"><span class="k32-inside-rail"></span><span class="k32-internal-mccb"><b>QF</b><i></i><i></i><i></i><small>馈线断路器</small></span><span class="k32-inside-wires"><i></i><i></i><i></i></span><span class="k32-inside-terminals">X1　X2　X3　N</span></button><div class="k32-inside-earth"><span>PE 保护接地排</span><i></i><i></i><i></i><i></i></div><span class="k32-inside-note">通过下方工具对柜内测点进行操作</span></div>`;
+    return `<div class="k32-cabinet-inside"><span class="k32-internal-view-label">出线柜后部 · 检修面</span><div class="k32-busbar-zone">${bars}</div><button type="button" class="k32-internal-equipment" data-action="inspect:outgoing" aria-label="检查出线柜内设备与连接点"><span class="k32-inside-rail"></span><span class="k32-internal-mccb"><b>QF</b><i></i><i></i><i></i><small>馈线断路器</small></span><span class="k32-inside-wires"><i></i><i></i><i></i></span><span class="k32-inside-terminals">X1　X2　X3　N</span></button><div class="k32-inside-earth"><span>PE 保护接地排</span><i></i><i></i><i></i><i></i></div><span class="k32-inside-note">通过右侧工具对柜内测点进行操作</span></div>`;
   }
 
   function outgoing(s) {
@@ -598,6 +758,12 @@ const K32CabinetArt = (() => {
   let view = 'front';
   let guided = true;
   let tab = 'guide';
+  let renderedTab = 'guide';
+  let renderedTool = 'overview';
+  const tabScroll = {tools:0,guide:0,log:0};
+  const camera = {scale:1,x:0,y:0,manual:false,layout:'',view:'',selected:'',width:0,height:0};
+  let fitFrame = 0;
+  let pan = null;
   let playback = null;
   let lastStage = 1;
   let meter = {mode:'ACV',redPort:'V',blackPort:'COM'};
@@ -628,7 +794,7 @@ const K32CabinetArt = (() => {
       html+=entries.map(([id,label])=>button('show-inspection:'+id,(id==='temperature'?ins.temperature.length===5:ins[id])?'✓ '+label:label)).join('')+'</div>';
       html+=`<p class="guide-small">初始异常点：3 号馈线接点温度偏高。可视巡视只观察，不伸入带电柜内。</p>`;
     } else if(p.stage===3) {
-      html+=`<ul class="check-list">${check(!state.capacitorOn,'电容柜开关已分闸')}${check(state.feedersOn.every(v=>!v),'八路出线均已分闸')}${check(!state.incomingOn,'进线柜总开关已分闸')}${check(Object.values(state.isolated).every(Boolean),'三柜隔离刀闸均已拉开')}</ul><p>直接操作柜上按钮或抽屉手柄。选择下方柜体操作区，拉开对应隔离刀闸。</p><div class="panel-actions">${button('select:capacitor','选电容柜')}${button('select:outgoing','选出线柜')}${button('select:incoming','选进线柜')}</div>`;
+      html+=`<ul class="check-list">${check(!state.capacitorOn,'电容柜开关已分闸')}${check(state.feedersOn.every(v=>!v),'八路出线均已分闸')}${check(!state.incomingOn,'进线柜总开关已分闸')}${check(Object.values(state.isolated).every(Boolean),'三柜隔离刀闸均已拉开')}</ul><p>直接操作左侧柜上按钮或抽屉手柄；右侧“工具与操作”中可拉开对应隔离刀闸。</p><div class="panel-actions">${button('show-tool:overview','打开柜体操作')}${button('select:capacitor','选电容柜')}${button('select:outgoing','选出线柜')}${button('select:incoming','选进线柜')}</div>`;
     } else if(p.stage===4) {
       html+=`<ul class="check-list">${check(state.tagged,'挂牌：禁止合闸，有人工作')}${check(state.testerProved,'确认验电仪表有效')}${check(state.verified.length===4,'A / B / C / N 四点验电')}${check(state.hotFixed,'处理模拟发热点')}${check(state.dusted,'干燥毛刷清洁除尘')}${check(state.protectionTested,'保护装置仿真测试')}</ul><div class="panel-actions">${button('safety:tag','悬挂标志牌')}${button('show-tool:meter','打开万用表')}${button('show-tool:maintenance','进入维护操作')}</div>`;
       html+='<p class="guide-small" style="margin-top:12px">维护对象为已隔离的出线柜区域。进线电源侧仍带电。</p>';
@@ -673,15 +839,52 @@ const K32CabinetArt = (() => {
     const branches=[{x:185,id:'capacitor',label:'电容补偿',closed:bus&&state.capacitorOn&&!state.isolated.capacitor},{x:430,id:'outgoing',label:'出线回路 1～8',closed:bus&&state.feedersOn.some(Boolean)&&!state.isolated.outgoing}];
     return `<svg class="single-line-svg" viewBox="0 0 650 480" role="img" aria-label="一次图：进线电源侧始终带电，母线及分支随开关状态变化"><text x="45" y="38" class="source-text">进线电源侧 · 始终带电</text><g fill="none" stroke-width="4"><path class="live" d="M80 60V112"/><path class="${state.isolated.incoming?'dead':'live'}" d="M80 112L${state.isolated.incoming?'104 92':'80 154'}"/><path class="${state.incomingOn?'live':'dead'}" d="M80 154V184L${state.incomingOn?'80 223':'104 205'}"/><path class="${liveClass}" d="M80 223V260H560"/>${branches.map(b=>`<path class="${liveClass}" d="M${b.x} 260V300"/><path class="${b.closed?'live':'dead'}" d="M${b.x} 300L${b.closed?b.x+' 347':(b.x+25)+' 324'}"/><path class="${b.closed?'live':'dead'}" d="M${b.x} 347V413"/>`).join('')}</g><text x="125" y="135">QS1 隔离：${state.isolated.incoming?'拉开':'合上'}</text><text x="125" y="205">QF1 总开关：${on(state.incomingOn)}</text><text x="330" y="248">母线：${bus?'带电':'失电'}</text>${branches.map(b=>`<text x="${b.x-55}" y="450">${b.label}</text>`).join('')}<text x="35" y="470" style="font-size:13px">拓扑示意；柜内分断点在所选柜体操作区操作。</text></svg>`;
   }
+  function applyCamera() {
+    $('cabinet-stage').style.transform=`translate(${camera.x}px,${camera.y}px) scale(${camera.scale})`;
+    $('cabinet-zoom-label').textContent=Math.round(camera.scale*100)+'%';
+  }
+  function fitCabinets(force=false) {
+    const viewport=$('cabinet-viewport'),stage=$('cabinet-stage');
+    const width=viewport.clientWidth,height=viewport.clientHeight;
+    if(width<1||height<1)return;
+    const layout=view==='diagram'?'diagram':width>=860?'all':'single';
+    const changed=layout!==camera.layout||view!==camera.view||(layout==='single'&&selected!==camera.selected);
+    viewport.dataset.layout=layout;
+    stage.style.width=(layout==='all'?1020:layout==='single'?360:650)+'px';
+    camera.width=stage.offsetWidth;camera.height=stage.offsetHeight;
+    if(force||changed||!camera.manual){
+      camera.scale=Math.min((width-18)/camera.width,Math.max(1,height-18)/camera.height,1.35);
+      camera.x=(width-camera.width*camera.scale)/2;
+      camera.y=Math.max(7,(height-camera.height*camera.scale)/2);
+      camera.manual=false;
+    }
+    camera.layout=layout;camera.view=view;camera.selected=selected;
+    applyCamera();
+  }
+  function scheduleFit() {cancelAnimationFrame(fitFrame);fitFrame=requestAnimationFrame(()=>fitCabinets())}
+  function zoomCabinets(factor,anchor) {
+    const viewport=$('cabinet-viewport');
+    const x=anchor?.x??viewport.clientWidth/2,y=anchor?.y??viewport.clientHeight/2;
+    const scale=Math.max(.15,Math.min(3,camera.scale*factor));
+    const ratio=scale/camera.scale;
+    camera.x=x-(x-camera.x)*ratio;camera.y=y-(y-camera.y)*ratio;
+    camera.scale=scale;camera.manual=true;applyCamera();
+  }
   function render() {
+    const scroll=$('sidebar-scroll');
+    tabScroll[renderedTab]=scroll.scrollTop;
+    const activeAction=document.activeElement?.dataset?.action;
     const p=K32Model.getProgress(state);
-    if(p.stage!==lastStage){
-      if(p.stage===3){selected='capacitor';tool='overview'}
-      if(p.stage===4){selected='outgoing';tool='meter'}
-      if(p.stage===5){selected='outgoing';tool='maintenance'}
+    const stageChanged=p.stage!==lastStage;
+    if(stageChanged){
+      if(p.stage===3){selected='capacitor';tool='overview';tab='tools'}
+      if(p.stage===4){selected='outgoing';tool='meter';tab='tools'}
+      if(p.stage===5){selected='outgoing';tool='maintenance';tab='guide'}
+      if(p.stage===6)tab='guide';
       lastStage=p.stage;
     }
     $('stage-label').innerHTML=`<span class="stage-number">${p.stage}</span>${escape(p.title)}`;
+    $('task-context').innerHTML=`<span class="status-chip">${p.done} / ${p.total}</span><strong>${escape(p.title)}</strong><p>${guided?escape(p.next):'自主操作 · 可随时切换工具、步骤与记录。'}</p>`;
     $('cabinets').innerHTML=K32CabinetArt.render({...state,selected});
     $('cabinet-picker').innerHTML=Object.entries(names).map(([id,label])=>`<button data-action="select:${id}" aria-pressed="${id===selected}">${label}</button>`).join('');
     $('cabinets').hidden=view!=='front';
@@ -698,9 +901,17 @@ const K32CabinetArt = (() => {
     $('guided-mode').setAttribute('aria-pressed',String(guided));
     $('test-mode').setAttribute('aria-pressed',String(!guided));
     $('tab-guide').setAttribute('aria-selected',String(tab==='guide'));
+    $('tab-tools').setAttribute('aria-selected',String(tab==='tools'));
     $('tab-log').setAttribute('aria-selected',String(tab==='log'));
-    $('guide-panel').hidden=tab!=='guide';$('log-panel').hidden=tab!=='log';
+    $('tools-panel').hidden=tab!=='tools';$('guide-panel').hidden=tab!=='guide';$('log-panel').hidden=tab!=='log';
+    scroll.scrollTop=stageChanged||(tab==='tools'&&tool!==renderedTool)?0:tabScroll[tab];
+    renderedTab=tab;renderedTool=tool;
+    if(activeAction){
+      const target=[...document.querySelectorAll('button[data-action]')].find(el=>el.dataset.action===activeAction&&el.getClientRects().length);
+      target?.focus({preventScroll:true});
+    }
     $('play-demo').textContent=playback?'暂停演示':'观看完整演示';
+    scheduleFit();
   }
   function act(action,payload) {
     const result=K32Model.act(state,action,payload);
@@ -727,15 +938,15 @@ const K32CabinetArt = (() => {
   ];
   function play() {
     if(playback){stopPlayback();render();return}
-    state=K32Model.createState();selected='incoming';tool='overview';lastStage=1;view='front';tab='guide';guided=true;reading='— — —';
+    state=K32Model.createState();selected='incoming';tool='overview';lastStage=1;view='front';tab='guide';guided=true;camera.manual=false;reading='— — —';
     let cursor=0;
     feedback={message:'完整演示正在逐步执行；可随时暂停后自己操作。',severity:''};
     playback=setInterval(()=>{
       const [action,payload]=demonstration[cursor++];
       if(action.includes('feeder'))selected='outgoing';else if(action.includes('capacitor'))selected='capacitor';else if(action.includes('incoming'))selected='incoming';
-      if(action==='inspect:temperature')tool='temperature';
-      if(action==='measure:dead'){tool='meter';reading='0.0 V'}
-      if(action.startsWith('maintain:'))tool='maintenance';
+      if(action==='inspect:temperature'){tool='temperature';tab='tools'}
+      if(action==='measure:dead'){tool='meter';tab='tools';reading='0.0 V'}
+      if(action.startsWith('maintain:')){tool='maintenance';tab='tools'}
       if(!act(action,payload)||cursor===demonstration.length){stopPlayback();render()}
     },900);
     render();
@@ -751,12 +962,12 @@ const K32CabinetArt = (() => {
     }
     if(action.startsWith('select:')){selected=action.split(':')[1];render();return}
     if(action.startsWith('inspect:')&&names[action.split(':')[1]]){
-      selected=action.split(':')[1];tool='overview';
+      selected=action.split(':')[1];tool='overview';tab='tools';
       if(selected==='incoming')act('inspect:meters');else if(selected==='capacitor')act('inspect:signals');else act('inspect:position');return;
     }
-    if(action.startsWith('show-tool:')){tool=action.split(':')[1];render();return}
+    if(action.startsWith('show-tool:')){tool=action.split(':')[1];tab='tools';render();return}
     if(action.startsWith('show-inspection:')){
-      const id=action.split(':')[1];tool=id==='temperature'?'temperature':'overview';
+      const id=action.split(':')[1];tool=id==='temperature'?'temperature':'overview';tab='tools';
       if(id==='temperature')render();else act('inspect:'+id);return;
     }
     if(action.startsWith('temperature:')){act('inspect:temperature',action.split(':')[1]);return}
@@ -771,18 +982,40 @@ const K32CabinetArt = (() => {
       const config=meterConfig(),phase=action.split(':')[1];
       if(act('measure:dead',{...config,phase})){reading='0.0 V';render()}else{reading='— — —';render()}return;
     }
-    if(action==='door:outgoing'){selected='outgoing';tool='maintenance'}
+    if(action==='door:outgoing'){selected='outgoing';tool='maintenance';tab='tools'}
     const payload=target.dataset.payload;
     act(action,payload);
   });
   $('k32-app').addEventListener('change',event=>{if(event.target.id.startsWith('meter-'))meterConfig()});
   $('guided-mode').onclick=()=>{guided=true;render()};$('test-mode').onclick=()=>{guided=false;render()};
-  $('view-front').onclick=()=>{view='front';render()};$('view-diagram').onclick=()=>{view='diagram';render()};
-  $('tab-guide').onclick=()=>{tab='guide';render()};$('tab-log').onclick=()=>{tab='log';render()};
+  $('view-front').onclick=()=>{view='front';camera.manual=false;render()};$('view-diagram').onclick=()=>{view='diagram';camera.manual=false;render()};
+  $('tab-tools').onclick=()=>{tab='tools';render()};$('tab-guide').onclick=()=>{tab='guide';render()};$('tab-log').onclick=()=>{tab='log';render()};
   const openSources=()=>{$('sources-dialog').showModal()};
   $('open-sources').onclick=openSources;$('sources-bottom').onclick=openSources;$('close-sources').onclick=()=>{$('sources-dialog').close()};
-  $('reset-demo').onclick=()=>{stopPlayback();state=K32Model.createState();selected='incoming';tool='overview';reading='— — —';lastStage=1;feedback={message:'演示已重新开始。请先完成操作准备。',severity:''};render()};
+  $('reset-demo').onclick=()=>{stopPlayback();state=K32Model.createState();selected='incoming';tool='overview';tab='guide';camera.manual=false;reading='— — —';lastStage=1;feedback={message:'演示已重新开始。请先完成操作准备。',severity:''};render()};
   $('play-demo').onclick=play;
+  $('cabinet-zoom-in').onclick=()=>zoomCabinets(1.2);
+  $('cabinet-zoom-out').onclick=()=>zoomCabinets(1/1.2);
+  $('cabinet-fit').onclick=()=>fitCabinets(true);
+  const viewport=$('cabinet-viewport');
+  viewport.addEventListener('wheel',event=>{
+    if(event.target.closest('.cabinet-zoom'))return;
+    event.preventDefault();const rect=viewport.getBoundingClientRect();
+    zoomCabinets(Math.exp(-event.deltaY*.0015),{x:event.clientX-rect.left,y:event.clientY-rect.top});
+  },{passive:false});
+  viewport.addEventListener('pointerdown',event=>{
+    if(event.button!==0||event.target.closest('button,a,input,select'))return;
+    pan={id:event.pointerId,x:event.clientX,y:event.clientY,startX:camera.x,startY:camera.y};
+    viewport.setPointerCapture(event.pointerId);viewport.classList.add('is-panning');event.preventDefault();
+  });
+  viewport.addEventListener('pointermove',event=>{
+    if(!pan||event.pointerId!==pan.id)return;
+    camera.x=pan.startX+event.clientX-pan.x;camera.y=pan.startY+event.clientY-pan.y;camera.manual=true;applyCamera();
+  });
+  const endPan=()=>{pan=null;viewport.classList.remove('is-panning')};
+  viewport.addEventListener('pointerup',endPan);viewport.addEventListener('pointercancel',endPan);viewport.addEventListener('lostpointercapture',endPan);
+  new ResizeObserver(scheduleFit).observe(viewport);
+  window.addEventListener('resize',()=>{camera.manual=false;scheduleFit()});
   window.addEventListener('pagehide',stopPlayback);
   render();
 })();
