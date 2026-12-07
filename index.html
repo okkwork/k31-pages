@@ -77,13 +77,13 @@
 .port.kind-socket[data-port$=".PE"] .terminal-label{color:#2e7441}
 .port.kind-socket[data-port$=".L"] .terminal-label{color:#a63e30}
 
-/* Keep the meter's single terminal identifier readable while zooming out. */
-.board-surface .port.kind-ammeter .terminal-label{font-size:max(13px,calc(12px / var(--zoom)));font-weight:750;background:#f8fbfcf5}
+/* Keep measurement labels and the meter's single identifier readable. */
+.board-surface .port.kind-ammeter .terminal-label,.board-surface .port.kind-ct .terminal-label{font-size:max(13px,calc(12px / var(--zoom)));font-weight:750;background:#f8fbfcf5}
 
 /* More room and readable screw labels on equipment with many contacts. */
-.board-surface .port.kind-contactor,.board-surface .port.kind-overload{width:calc(20px / var(--zoom));height:calc(20px / var(--zoom))}
-.board-surface .port.kind-contactor:before,.board-surface .port.kind-overload:before{width:calc(11px / var(--zoom));height:calc(11px / var(--zoom))}
-.board-surface .port.kind-contactor:after,.board-surface .port.kind-overload:after{width:calc(9px / var(--zoom));height:calc(1.5px / var(--zoom))}
+.board-surface .port.kind-contactor,.board-surface .port.kind-overload,.board-surface .port.kind-ammeter,.board-surface .port.kind-ct{width:calc(20px / var(--zoom));height:calc(20px / var(--zoom))}
+.board-surface .port.kind-contactor:before,.board-surface .port.kind-overload:before,.board-surface .port.kind-ammeter:before,.board-surface .port.kind-ct:before{width:calc(11px / var(--zoom));height:calc(11px / var(--zoom))}
+.board-surface .port.kind-contactor:after,.board-surface .port.kind-overload:after,.board-surface .port.kind-ammeter:after,.board-surface .port.kind-ct:after{width:calc(9px / var(--zoom));height:calc(1.5px / var(--zoom))}
 .board-surface .port.kind-contactor .terminal-label,.board-surface .port.kind-overload .terminal-label{font-size:max(13px,calc(12px / var(--zoom)));font-weight:750;background:#f8fbfcf5}
 .port.kind-contactor[data-port$=".13"] .terminal-label,.port.kind-contactor[data-port$=".14"] .terminal-label,.port.kind-overload[data-port$=".97"] .terminal-label,.port.kind-overload[data-port$=".98"] .terminal-label{color:#17643e}
 .port.kind-contactor[data-port$=".21"] .terminal-label,.port.kind-contactor[data-port$=".22"] .terminal-label,.port.kind-overload[data-port$=".95"] .terminal-label,.port.kind-overload[data-port$=".96"] .terminal-label{color:#9e3f36}
@@ -3958,8 +3958,8 @@ function v5MotorLayout(lesson,portrait){
     positions:{
       X:v5Mount(180,90,270,65),QF:v5Mount(160,450,240,185),FU1:v5Mount(740,450,240,185),FU2:v5Mount(1240,450,150,185),
       KM:v5Mount(180,1050,360,360),
-      PA1:v5Mount(1540,1050,150,160),PA2:v5Mount(2040,1050,150,160),PA3:v5Mount(2540,1050,150,160),
-      TA1:v5Mount(1550,1570,130,150),TA2:v5Mount(2050,1570,130,150),TA3:v5Mount(2550,1570,130,150),
+      PA1:v5Mount(1540,1050,300,300),PA2:v5Mount(2040,1050,300,300),PA3:v5Mount(2540,1050,300,300),
+      TA1:v5Mount(1550,1570,280,280),TA2:v5Mount(2050,1570,280,280),TA3:v5Mount(2550,1570,280,280),
       FR:v5Mount(190,2140,340,330),XT:v5Mount(190,2650,220,100),M:v5Mount(180,3050,270,175),PE:v5Mount(740,3190,360,65),
       J1:v5Mount(1100,2450,110,80),...controls(1540,2110,1350,2380)
     },
@@ -4790,7 +4790,7 @@ function bindWireDragHandles(){
 window.addEventListener('blur',()=>endWireDrag(false));
 
 /* Upgrade saved work once when mounting geometry or terminal positions change. */
-const EQUIPMENT_LAYOUT_VERSION=3;
+const EQUIPMENT_LAYOUT_VERSION=4;
 function retargetSavedWirePoints(points,a,b){
  const list=normalizedWirePoints(points);if(list.length<2)return [];
  const vectors={top:[0,-1],bottom:[0,1],left:[-1,0],right:[1,0]},av=vectors[a.side],bv=vectors[b.side];
@@ -4804,10 +4804,12 @@ function retargetSavedWirePoints(points,a,b){
 function migrateLessonRecord(lesson,input={}){
  const stored=input&&typeof input==='object'&&!Array.isArray(input)?input:{};
  if(stored.layoutVersion===EQUIPMENT_LAYOUT_VERSION)return stored;
+ // Only the CT exercise changes between versions 3 and 4.
+ if(stored.layoutVersion===3&&!lesson.devices.some(d=>d.kind==='ct'))return {...stored,layoutVersion:EQUIPMENT_LAYOUT_VERSION};
  const defaults=v5DefaultLayoutSpec(lesson),requested={};
- // Version 3 enlarges KM/FR only: mounting origins and board sizes match v2.
+ // Versions 3/4 enlarge KM/FR and PA/TA: origins and board sizes match v2.
  // Keep custom positions, then reconnect manual routes to the enlarged devices.
- const previous=stored.layoutVersion===2?{
+ const previous=[2,3].includes(stored.layoutVersion)?{
   size:[defaults.width,defaults.height],
   devices:Object.fromEntries(defaults.devices.map(d=>[d.id,{x:d.x,y:d.y}]))
  }:previousBoardLayouts[lesson.id];if(!previous)return stored;
