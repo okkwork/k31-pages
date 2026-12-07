@@ -105,6 +105,14 @@
 .wire-power-halo.is-live{opacity:.42;filter:drop-shadow(0 0 3px #ffc44d)}
 .wire-power-halo.is-output{stroke:#ad82ef;opacity:.38;filter:drop-shadow(0 0 3px #ad82ef)}
 .wire.energized,.wire.powered-output{stroke-width:calc(2.5px / var(--zoom))}
+
+/* One screen-sized arrow per live wire; motion stays on its SMIL parent group. */
+.wire-flow{display:none;--flow-fill:#ffd047;--flow-outline:#614809}
+.wire-flow.is-flowing{display:inline}
+.wire-flow.is-output{--flow-fill:#bd8afa;--flow-outline:#4f2c7d}
+.wire-flow,.wire-flow *{pointer-events:none!important;user-select:none}
+.wire-flow .wire-flow-arrow{transform-box:view-box;transform-origin:0 0;transform:scale(calc(1 / var(--zoom,1)));fill:var(--flow-fill);stroke:var(--flow-outline);stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round;paint-order:stroke fill;filter:drop-shadow(0 0 1px #fff) drop-shadow(0 .4px .7px #19344780)}
+
 .wire-legend{position:absolute;left:12px;bottom:10px;z-index:9;border:1px solid #c1d0d9;background:#f8fbfbeF;border-radius:5px;padding:5px 8px;display:grid;gap:2px;color:#526e7f;font-size:10px;line-height:1.35;max-width:calc(100% - 24px)}
 .wire-legend button{background:none;border:0;text-align:left;padding:0;color:#7e5b05;font-weight:650;font-size:11px}
 .wire-legend small{font-size:10px;color:#7d5da5}
@@ -260,7 +268,7 @@ dialog{max-height:90vh}dialog .modal-body{max-height:calc(90vh - 135px);overflow
       <div class="exam-schematic-viewport" id="exam-schematic-viewport" tabindex="0" aria-label="右侧原理图，滚轮缩放，拖动平移"><div id="exam-schematic-stage"></div></div>
       <p class="exam-schematic-note" id="exam-schematic-note"></p>
     </aside>
-    <div class="wire-legend" id="wire-legend"><button id="live-toggle" aria-pressed="true">带电高亮：开</button><span>亮线：接到相线电源；零线、PE 保留原色</span><small>紫色：已供电的镇流器输出</small></div><div class="pan-help" id="pan-help">拖拽空白处平移 · 滚轮缩放 · 全图复位</div>
+    <div class="wire-legend" id="wire-legend"><button id="live-toggle" aria-pressed="true">带电高亮：开</button><span>亮线：接到相线电源；零线、PE 保留原色</span><small>紫色：已供电的镇流器输出</small><span>箭头：带电连通示意，非交流瞬时电流方向</span></div><div class="pan-help" id="pan-help">拖拽空白处平移 · 滚轮缩放 · 全图复位</div>
   </main>
   <footer class="operation-dock">
     <div class="dock-row dock-primary"><div class="work-actions"><button class="btn primary" id="check">检查接线</button><button class="btn" id="hint">下一步提示</button><button class="btn" id="delete-wire" disabled>删除选中线</button><button class="btn" id="reset-wire-route" hidden disabled>恢复自动走线</button></div><div class="selection" id="selection" aria-live="polite">点击两个端子连线。</div><span class="dock-status" id="dock-status">导线交叉不相连</span><span class="time"><small>用时</small><span id="timer">00:00</span></span></div>
@@ -4295,7 +4303,7 @@ function newSim() {
   return {
     power: false, coils: {}, pressed: {}, jogNC: {}, tripped: false,
     switches: {}, breakers: {}, manualKM: false, lit: {}, motors: {}, meters: {}, sockets: {}, ballasts: {},
-    energizedWires: [], wireFeeds: [], outputWires: [], fault: ''
+    energizedWires: [], wireFeeds: [], outputWires: [], wireFlowDirections: [], fault: ''
   };
 }
 
@@ -4311,13 +4319,28 @@ function copySim(input) {
     breakers: { ...(value.breakers || {}) },
     manualKM: !!value.manualKM,
     lit: {}, motors: {}, meters: {}, sockets: {}, ballasts: {},
-    energizedWires: [], wireFeeds: [], outputWires: [], fault: typeof value.fault === 'string' ? value.fault : ''
+    energizedWires: [], wireFeeds: [], outputWires: [], wireFlowDirections: [], fault: typeof value.fault === 'string' ? value.fault : ''
   };
 }
 
 /* Mechanical lever position is separate from the virtual supply state.
  * Fresh or missing positions are open; only an explicit closure joins poles. */
 function simBreakerClosed(sim, id) { return sim?.breakers?.[id] === true; }
+
+/* Orient the visual indication away from its source along conductive edges.
+ * This is a connectivity illustration, not instantaneous AC current flow. */
+function sourceFlowDirections(lesson,wires,edges,sources){
+ const adjacent=new Map(lesson.devices.flatMap(d=>d.ports.map(p=>[d.id+'.'+p,[]])));
+ for(const w of edges)if(w&&adjacent.has(w.a)&&adjacent.has(w.b)){adjacent.get(w.a).push(w.b);adjacent.get(w.b).push(w.a)}
+ const distance=new Map(),queue=[];
+ for(const id of sources)if(adjacent.has(id)&&!distance.has(id)){distance.set(id,0);queue.push(id)}
+ for(let i=0;i<queue.length;i++)for(const next of adjacent.get(queue[i]))if(!distance.has(next)){distance.set(next,distance.get(queue[i])+1);queue.push(next)}
+ return wires.map(w=>{
+  if(!w||!distance.has(w.a)||!distance.has(w.b))return 0;
+  const a=distance.get(w.a),b=distance.get(w.b);
+  return a===b?(w.a<w.b?1:-1):a<b?1:-1;
+ });
+}
 
 /* A static CT check shared by terminal-network validation and operation.
  * Measurement continuity is checked with every PE bonding edge removed: the
@@ -4427,6 +4450,7 @@ function computeSim(lesson, wires, input) {
     output.energizedWires = wires.map(() => false);
     output.wireFeeds = wires.map(() => []);
     output.outputWires = wires.map(() => false);
+    output.wireFlowDirections = wires.map(() => 0);
     output.coils = Object.fromEntries(contactors.map(d => [d.id, false]));
     output.lit = Object.fromEntries(lamps.map(d => [d.id, false]));
     output.sockets=Object.fromEntries(lesson.devices.filter(d=>d.kind==='socket').map(d=>[d.id,false]));
@@ -4519,7 +4543,9 @@ function computeSim(lesson, wires, input) {
           break;
       }
     }
-    return connectivity(lesson, [...wires, ...internal]);
+    const conducting=[...wires,...internal],graph=connectivity(lesson,conducting);
+    graph.flowEdges=[...conducting,...intrinsicWires(lesson)];
+    return graph;
   }
   function inspectSecondaries() { return inspectCTCircuits(lesson, wires); }
   const initialSecondary = inspectSecondaries(graphFor(Object.fromEntries(contactors.map(d => [d.id, false]))));
@@ -4620,6 +4646,9 @@ function computeSim(lesson, wires, input) {
   const suppliedBallasts = lesson.devices.filter(d => d.kind === 'ballast' && output.ballasts[d.id]);
   output.outputWires = wires.map(w => suppliedBallasts.some(d => ['1','2','3','4']
     .some(p => settledGraph.connected(w.a, d.id + '.' + p) || settledGraph.connected(w.b, d.id + '.' + p))));
+  const phaseFlow=sourceFlowDirections(lesson,wires,settledGraph.flowEdges,phaseSources.map(s=>s.id));
+  const ballastFlow=sourceFlowDirections(lesson,wires,settledGraph.flowEdges,suppliedBallasts.flatMap(d=>['1','2','3','4'].map(p=>d.id+'.'+p)));
+  output.wireFlowDirections=wires.map((_,i)=>output.energizedWires[i]?phaseFlow[i]:output.outputWires[i]?ballastFlow[i]:0);
   return output;
 }
 
@@ -5368,6 +5397,19 @@ function updateEquipmentVisuals(){
   applyEquipmentAction(button,d);
  });
 }
+function wireFlowPath(path,direction){return direction<0?wirePointsPath(parseWirePath(path).reverse()):path}
+function updateWireFlow(flow,enabled){
+ const index=Number(flow.dataset.wireFlow),live=enabled&&!!state.sim.energizedWires?.[index],output=enabled&&!!state.sim.outputWires?.[index];
+ const direction=(live||output)?state.sim.wireFlowDirections?.[index]||0:0;
+ const path=direction?wireFlowPath(flow.dataset.flowPath,direction):'';
+ const active=!!path&&state.view==='board',key=active?path+'|'+(output&&!live):'';
+ flow.classList.toggle('is-flowing',active);flow.classList.toggle('is-output',active&&output&&!live);
+ flow.setAttribute('data-flow-direction',String(active?direction:0));
+ if(flow.dataset.motionKey!==key){
+  flow.innerHTML=active?`<g class="wire-flow-motion"><path class="wire-flow-arrow" d="M -6 -3.5 L 5 0 L -6 3.5 L -3 0 Z"/><animateMotion path="${esc(path)}" dur="0.65s" rotate="auto" repeatCount="indefinite"/></g>`:'';
+  flow.dataset.motionKey=key;
+ }
+}
 function updatePoweredWires(){
  const enabled=state.showLive!==false&&state.sim.power;
  $('board').querySelectorAll('.wire').forEach(path=>{
@@ -5379,6 +5421,7 @@ function updatePoweredWires(){
   const index=Number(path.dataset.wirePower),live=enabled&&!!state.sim.energizedWires?.[index],output=enabled&&!!state.sim.outputWires?.[index];
   path.classList.toggle('is-live',live);path.classList.toggle('is-output',output&&!live);
  });
+ $('board').querySelectorAll('[data-wire-flow]').forEach(flow=>updateWireFlow(flow,enabled));
  const button=$('live-toggle');if(button){button.textContent='带电高亮：'+(state.showLive!==false?'开':'关');button.setAttribute('aria-pressed',String(state.showLive!==false))}
  const legend=$('wire-legend');if(legend)legend.hidden=state.view!=='board';
 }
@@ -5410,7 +5453,7 @@ function recordWireBounds(path){
   wireContentBounds.right=Math.max(wireContentBounds.right,x);wireContentBounds.bottom=Math.max(wireContentBounds.bottom,y);
  }
 }
-function renderBoard(){const activePort=document.activeElement?.dataset?.port,lesson=current(),devices=placements(lesson),ports=allPorts(lesson),area=boardMountingBounds(lesson);wireContentBounds={lesson:lesson.id,left:area.x,top:area.y,right:area.x+area.width,bottom:area.y+area.height};for(const d of devices){wireContentBounds.left=Math.min(wireContentBounds.left,d.x-80);wireContentBounds.top=Math.min(wireContentBounds.top,d.y-80);wireContentBounds.right=Math.max(wireContentBounds.right,d.x+d.w+80);wireContentBounds.bottom=Math.max(wireContentBounds.bottom,d.y+d.h+80)}let html=stageBackdrop();for(const d of devices)html+=`<button class="equipment ${d.kind.startsWith('source')?'no-bottom-caption':''} ${mountingLabelClass(d,lesson)}" data-equipment="${d.id}" style="left:${d.x}px;top:${d.y}px;width:${d.w}px;height:${d.h}px" aria-label="识别 ${d.id} ${esc(d.name)}" title="点击识别 ${esc(d.name)}">${componentArt(d,equipmentState(d))}${renderMotorStatus(d)}<span class="equipment-caption"><b>${d.id}</b><span>${esc(d.name)}</span></span></button>`;html+=renderTerminalStripLabels(devices);const wrong=new Set(state.report?[...state.report.bad,...state.report.colorBad,...state.report.unknown]:[]),errPorts=new Set([...wrong].flatMap(i=>[state.wires[i]?.a,state.wires[i]?.b]));let selectedPath='';let paths='<defs><pattern id="wire-pe" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><rect width="12" height="12" fill="#329352"/><rect width="6" height="12" fill="#ebd44d"/></pattern></defs>';state.wires.forEach((w,i)=>{const path=pathFor(w,i);recordWireBounds(path);if(state.wire===i)selectedPath=path;paths+=`<path class="wire-under" data-wire-under="${i}" d="${path}" ${state.wire===i?'style="stroke:#e6b534;stroke-width:11"':''}/><path class="wire-power-halo" data-wire-power="${i}" d="${path}"/><path class="wire-hit" data-wire="${i}" d="${path}"/><path class="wire ${wrong.has(i)?'wrong':''}" data-wire="${i}" d="${path}" stroke="${PALETTE[w.color]}"/>`});if(state.hint?.a){const hintPath=pathFor(state.hint,state.wires.length);recordWireBounds(hintPath);paths+=`<path class="hint-path" d="${hintPath}"/>`;} html+=`<svg class="wires" viewBox="0 0 ${boardSize(lesson).width} ${boardSize(lesson).height}" aria-hidden="true">${paths}</svg>`;for(const p of ports){const d=lesson.devices.find(d=>d.id===p.device),hint=state.hint&&(state.hint.a===p.id||state.hint.b===p.id);html+=`<button class="port kind-${d.kind} ${p.marker?'ct-primary':''} ${state.port===p.id?'selected':''} ${hint?'hint':''} ${errPorts.has(p.id)?'error':''}" data-port="${p.id}" style="left:${p.x}px;top:${p.y}px" aria-label="端子 ${nameOf(p.id)}${p.mark?' 带横线识别标记':''}" aria-pressed="${state.port===p.id}" title="${nameOf(p.id)} · ${terminalMeaning(d,p.localId)}"><span class="terminal-label ${p.side}">${p.label}</span></button>`}html+=renderWireRouteHandles(selectedPath);$('board').innerHTML=html;$('board').querySelectorAll('[data-equipment]').forEach(b=>bindEquipmentControls(b,lesson.devices.find(d=>d.id===b.dataset.equipment)));$('board').querySelectorAll('[data-port]').forEach(b=>{b.onclick=()=>selectPort(b.dataset.port);if(b.dataset.port===activePort)b.focus({preventScroll:true})});$('board').querySelectorAll('[data-wire]').forEach(p=>p.onclick=()=>{if(state.moveEquipment)return;if(state.sim.power){tell('请先断开虚拟电源。');return}state.wire=Number(p.dataset.wire);state.port=null;renderBoard();renderSelection()});bindWireDragHandles();updatePoweredWires();renderMoveTools();renderSelection()}
+function renderBoard(){const activePort=document.activeElement?.dataset?.port,lesson=current(),devices=placements(lesson),ports=allPorts(lesson),area=boardMountingBounds(lesson);wireContentBounds={lesson:lesson.id,left:area.x,top:area.y,right:area.x+area.width,bottom:area.y+area.height};for(const d of devices){wireContentBounds.left=Math.min(wireContentBounds.left,d.x-80);wireContentBounds.top=Math.min(wireContentBounds.top,d.y-80);wireContentBounds.right=Math.max(wireContentBounds.right,d.x+d.w+80);wireContentBounds.bottom=Math.max(wireContentBounds.bottom,d.y+d.h+80)}let html=stageBackdrop();for(const d of devices)html+=`<button class="equipment ${d.kind.startsWith('source')?'no-bottom-caption':''} ${mountingLabelClass(d,lesson)}" data-equipment="${d.id}" style="left:${d.x}px;top:${d.y}px;width:${d.w}px;height:${d.h}px" aria-label="识别 ${d.id} ${esc(d.name)}" title="点击识别 ${esc(d.name)}">${componentArt(d,equipmentState(d))}${renderMotorStatus(d)}<span class="equipment-caption"><b>${d.id}</b><span>${esc(d.name)}</span></span></button>`;html+=renderTerminalStripLabels(devices);const wrong=new Set(state.report?[...state.report.bad,...state.report.colorBad,...state.report.unknown]:[]),errPorts=new Set([...wrong].flatMap(i=>[state.wires[i]?.a,state.wires[i]?.b]));let selectedPath='',flowNodes='';let paths='<defs><pattern id="wire-pe" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><rect width="12" height="12" fill="#329352"/><rect width="6" height="12" fill="#ebd44d"/></pattern></defs>';state.wires.forEach((w,i)=>{const path=pathFor(w,i);recordWireBounds(path);if(state.wire===i)selectedPath=path;paths+=`<path class="wire-under" data-wire-under="${i}" d="${path}" ${state.wire===i?'style="stroke:#e6b534;stroke-width:11"':''}/><path class="wire-power-halo" data-wire-power="${i}" d="${path}"/><path class="wire-hit" data-wire="${i}" d="${path}"/><path class="wire ${wrong.has(i)?'wrong':''}" data-wire="${i}" d="${path}" stroke="${PALETTE[w.color]}"/>`;flowNodes+=`<g class="wire-flow" data-wire-flow="${i}" data-flow-path="${esc(path)}" aria-hidden="true"></g>`});if(state.hint?.a){const hintPath=pathFor(state.hint,state.wires.length);recordWireBounds(hintPath);paths+=`<path class="hint-path" d="${hintPath}"/>`;} html+=`<svg class="wires" viewBox="0 0 ${boardSize(lesson).width} ${boardSize(lesson).height}" aria-hidden="true">${paths}${flowNodes}</svg>`;for(const p of ports){const d=lesson.devices.find(d=>d.id===p.device),hint=state.hint&&(state.hint.a===p.id||state.hint.b===p.id);html+=`<button class="port kind-${d.kind} ${p.marker?'ct-primary':''} ${state.port===p.id?'selected':''} ${hint?'hint':''} ${errPorts.has(p.id)?'error':''}" data-port="${p.id}" style="left:${p.x}px;top:${p.y}px" aria-label="端子 ${nameOf(p.id)}${p.mark?' 带横线识别标记':''}" aria-pressed="${state.port===p.id}" title="${nameOf(p.id)} · ${terminalMeaning(d,p.localId)}"><span class="terminal-label ${p.side}">${p.label}</span></button>`}html+=renderWireRouteHandles(selectedPath);$('board').innerHTML=html;$('board').querySelectorAll('[data-equipment]').forEach(b=>bindEquipmentControls(b,lesson.devices.find(d=>d.id===b.dataset.equipment)));$('board').querySelectorAll('[data-port]').forEach(b=>{b.onclick=()=>selectPort(b.dataset.port);if(b.dataset.port===activePort)b.focus({preventScroll:true})});$('board').querySelectorAll('[data-wire]').forEach(p=>p.onclick=()=>{if(state.moveEquipment)return;if(state.sim.power){tell('请先断开虚拟电源。');return}state.wire=Number(p.dataset.wire);state.port=null;renderBoard();renderSelection()});bindWireDragHandles();updatePoweredWires();renderMoveTools();renderSelection()}
 function renderSelection(){let text='点击一个端子，再点击目标端子连接。';if(state.moveEquipment)text='移动模式：拖动器件外壳，松开保存；Esc 取消拖动，⌘Z 撤销。';else if(state.sim.power)text='虚拟电源已开启。可直接点击器件切换，按钮按住操作。';else if(state.port)text=`已选 <strong>${nameOf(state.port)}</strong>，请点击目标端子。`;else if(state.wire!==null){const w=state.wires[state.wire];text=`已选导线 <strong>${nameOf(w.a)} — ${nameOf(w.b)}</strong>，拖动把手调整走线。`}else if(state.hint?.a)text=`提示连接 <strong>${nameOf(state.hint.a)} — ${nameOf(state.hint.b)}</strong>`;$('selection').innerHTML=text;$('delete-wire').disabled=state.wire===null||state.sim.power;$('reset-wire-route').hidden=state.wire===null;$('reset-wire-route').disabled=state.sim.power||!state.wires[state.wire]?.routes?.[currentWireRouteProfile()];$('undo').disabled=!canUndoPractice();$('clear').disabled=!state.wires.length||state.sim.power;$('hint').disabled=state.mode==='test'||state.sim.power;$('reference').disabled=state.mode==='test'||state.sim.power;$('check').disabled=state.sim.power;document.querySelectorAll('[data-color]').forEach(b=>b.disabled=state.sim.power);$('power-state').classList.toggle('on',state.sim.power);$('power-state').textContent=state.sim.power?'虚拟电源已开启':'虚拟电源已断开'}
 function renderFeedback(){const lesson=current(),r=analyze(lesson,state.wires),visible=state.mode==='learn'||!!state.report;const done=lesson.checks.map(q=>(q.groups||[]).every(i=>r.complete[i])&&(q.externalPorts||[]).every(p=>externalPortSatisfied(lesson,state.wires,r.portMap?.[p]||p))&&(!q.global||r.ok));$('task-progress').textContent=visible?`${done.filter(Boolean).length} / ${done.length}`:'自测中';$('tasks').innerHTML=lesson.checks.map((q,i)=>`<li class="${visible&&done[i]?'done':''}"><span class="mark">${visible&&done[i]?'✓':''}</span><span>${q.text}</span></li>`).join('');$('tip-title').textContent=state.mode==='test'?'独立自测':state.hint?'这一根为什么这样接':'本题要点';$('tip').textContent=state.mode==='test'?'提示与参考答案已隐藏。按本题原理图完成电气连接，可采用说明中的等效接法，检查后查看结果。':state.hint?.why||lesson.tip;$('connection-summary').textContent=`已接导线（${state.wires.length}）`;$('connections').innerHTML=state.wires.length?state.wires.map((w,i)=>`<div class="connection"><i class="color-dot ${w.color==='pe'?'pe':''}" style="--c:${PALETTE[w.color]};width:9px;height:9px;flex:none"></i><span>${nameOf(w.a)} — ${nameOf(w.b)}</span><button data-remove="${i}" ${state.sim.power?'disabled':''} aria-label="删除 ${nameOf(w.a)} 到 ${nameOf(w.b)}">删除</button></div>`).join(''):'尚未接线。';$('connections').querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>deleteWire(Number(b.dataset.remove)));renderResult();updateDockStatus()}
 function renderResult(){const r=state.report;if(!r){$('result').innerHTML='';return}if(r.ok){$('result').innerHTML='<section class="result pass"><h2>✓ 本题接线网络与线色检查通过</h2><p>可以开启虚拟电源，操作按钮，观察实际接线对应的触点通断与负载状态。</p><p style="font-size:12px;color:#789487">按本题电气连接、线色及支持的等效接法校核，不等于实物验收或官方考试成绩。</p></section>';if(current().allowPower===false)$('result').querySelector('p').textContent='安装接线核对通过。本题只做安装接线核对，不进行通电演示。';return}const messages=[];(r.issues||[]).forEach(issue=>messages.push(issue));r.shorts.forEach(s=>messages.push('严重错接：'+s+'。'));r.bad.slice(0,5).forEach(i=>{const w=state.wires[i];messages.push(`错接：${nameOf(w.a)} — ${nameOf(w.b)} 不在本题同一接线网络内，请删除标红导线。`)});if(r.bad.length>5)messages.push(`另有 ${r.bad.length-5} 根错接线已标红。`);r.colorBad.slice(0,3).forEach(i=>{const w=state.wires[i],gm=groupMap(current(),r.nets);messages.push(`线色：${nameOf(w.a)} — ${nameOf(w.b)} 本题应使用${COLOR_NAMES[wireRole(current(),r.nets,w.a,w.b)]}。`)});if(r.colorBad.length>3)messages.push(`另有 ${r.colorBad.length-3} 根线色不符。`);if(r.missing.length){messages.push(`还有 ${r.missing.length} 个接线网络未连通。`);if(state.mode==='learn')r.missing.slice(0,3).forEach(n=>messages.push('需要连通：'+n.ids.map(nameOf).join('、')+'。'))}if(r.unknown.length)messages.push('包含无效端子或自连导线。');$('result').innerHTML=`<section class="result"><h2>接线还需要调整</h2><p>虚拟电源保持断开。以下按本题接线网络及等效方案检查：</p><ul>${messages.map(m=>`<li>${esc(m)}</li>`).join('')}</ul></section>`}
